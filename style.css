@@ -172,6 +172,14 @@ details p { padding-bottom: 1.25rem; }
   .strip .wide { flex-basis: 43rem; }
 }
 
+/* 選んだ作品が、ふわっと浮かんで出る。動きを減らす設定の端末では動かさない */
+@media (prefers-reduced-motion: no-preference) {
+  .pick a { transition: color .4s, border-color .4s; }
+  .rise { animation: fade .7s ease-out; }
+  .rise .wrap { animation: lift .9s cubic-bezier(.2, .7, .2, 1); }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes lift { from { transform: translateY(1.75rem); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }

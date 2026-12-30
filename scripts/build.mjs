@@ -245,7 +245,7 @@ ${body}
 
 /** 選ぶ所の1件。場面と絵がない作品は、名前と画面の画像を出す */
 const choice = (work, art) => `
-        <li><a href="#${work.slug}"><span class="art">${art ?? img({ ...work.screens[0], alt: "" })}</span>${format(work.scene?.title || work.name)}</a></li>`;
+        <li><a href="#${work.slug}"><span class="art">${art ?? img({ ...work.screens[0], alt: "" })}</span>${format(work.scene?.title || work.name)}${work.scene?.title ? `<span class="vh">（${plain(work.name)}）</span>` : ""}</a></li>`;
 
 /** 選ぶと開く1件 */
 function panel(work) {
@@ -283,11 +283,13 @@ const SCRIPT = `<script>
         a.addEventListener("click", (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
+          // 別の作品に変えたときだけ、ふわっと出す
+          if (!a.hasAttribute("aria-current")) panels.forEach((p, n) => p.classList.toggle("rise", n === i));
           open(i);
           history.replaceState(null, "", a.hash);
           panels[i].focus({ preventScroll: true });
-          // 開いた所が画面の下に隠れるときだけ、選ぶ所を上へ送る
-          if (panels[i].getBoundingClientRect().top > innerHeight * 0.6) document.querySelector(".pick").scrollIntoView();
+          // 選ぶ所を画面の上へ送る。詳細を見ながら、続けてほかの作品も選べる
+          document.querySelector(".pick").scrollIntoView();
         });
         panels[i].addEventListener("beforematch", () => open(i));
       });

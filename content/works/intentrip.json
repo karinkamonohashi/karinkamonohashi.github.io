@@ -2,7 +2,7 @@
   "order": 3,
   "draft": false,
   "name": "IntenTrip",
-  "scene": { "title": "旅行で混雑を|避けたいとき", "art": "images/art/intentrip.svg", "provisional": true },
+  "scene": { "title": "「どこに行っても、|人だらけ」", "art": "images/art/intentrip.svg", "provisional": true },
   "summary": "混雑を避けた旅行プランを|作るWebアプリです。",
   "topText": "4人チームで作り、ハッカソンの決勝に進みました。",
   "role": "使いやすさの検証、写真を撮るお題25個の作成、プレゼン",
