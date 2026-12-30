@@ -138,16 +138,20 @@ export async function validate({ site, works, root }) {
     if (!isText(work.period)) errors.push(`${file}: 「period」に時期を入れてください(例: 2026年11月)。`);
 
     // 選ぶ所の絵。なければ、画面の画像を代わりに使う
-    const { art, color } = work.scene ?? {};
-    if (color && !/^#[0-9a-f]{6}$/i.test(color)) errors.push(`${file}: 「scene.color」の「${color}」は使えません。#4a508d のような形で書いてください。`);
+    const { art, color, dark } = work.scene ?? {};
+    if (color || dark) {
+      for (const [key, value] of [["color", color], ["dark", dark]]) {
+        if (!/^#[0-9a-f]{6}$/i.test(value ?? "")) errors.push(`${file}: 「scene.${key}」の「${value ?? ""}」は使えません。#dce7e6 のような形で、color と dark の両方を書いてください。`);
+      }
+    }
     if (art && !(await exists(root, art))) {
       errors.push(`${file}: 絵 ${art} が見つかりません。ファイルを置くか、「scene.art」を "" にしてください。`);
     }
 
     // 画像
     const shots = list(work.screens);
-    if (shots.length < 1 || shots.length > 2) {
-      errors.push(`${file}: 「screens」が ${shots.length} 枚です。トップに出す画面を、1枚か2枚入れてください。`);
+    if (shots.length < 1 || shots.length > 3) {
+      errors.push(`${file}: 「screens」が ${shots.length} 枚です。トップに出す画面を、1枚から3枚入れてください。`);
     }
     const cutouts = list(work.sections).flatMap((s) => list(s.items)).map((item) => item.image).filter(Boolean);
     if (!list(work.detailScreens).length) errors.push(`${file}: 「detailScreens」に、画像を1枚以上入れてください。`);
@@ -197,9 +201,9 @@ export function formatPeriod(first, last) {
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
 
 const isWide = (image) => image.width > image.height;
-/** 作品の面の class と色。色から面を作る計算は style.css の .tone にある */
+/** 作品の面の class と色。明るい画面と暗い画面の2色を渡す */
 const face = (name, { scene }) => (scene?.color
-  ? `class="${name} tone${scene.dark ? " deep" : ""}" style="--c: ${scene.color}"`
+  ? `class="${name} tone" style="--c: light-dark(${scene.color}, ${scene.dark})"`
   : `class="${name}"`);
 
 const img = ({ src, width, height, alt }, base = "", lazy = false) =>
@@ -301,17 +305,19 @@ function panel(work) {
   return `
       <section ${face("work", work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
         <div class="wrap">
-          <div class="text">
+          <div class="lead">
             <h3 id="${work.slug}-h">${format(work.name)}</h3>${title ? `
             <p class="voice">${format(title)}</p>` : ""}
             <p class="sum">${format(work.summary)}</p>${work.topText ? `
-            <p>${format(work.topText)}</p>` : ""}
-            <dl class="facts">${rows([["担当", work.role], ["実装", work.build], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
-            </dl>
-            <p class="links">${main ? link(work, main.url, main.label) : ""}${link(work, `works/${work.slug}.html`, "詳しく見る")}</p>${work.topNote ? `
-            <p class="small">${format(work.topNote)}</p>` : ""}
+            <p class="sum">${format(work.topText)}</p>` : ""}
           </div>
           <div class="screens">${work.screens.map((image) => `<div class="shot${isWide(image) ? " wide" : ""}">${img(image)}</div>`).join("")}</div>
+          <div class="text">
+            <p class="links">${main ? link(work, main.url, main.label) : ""}${link(work, `works/${work.slug}.html`, "詳しく見る")}</p>${work.topNote ? `
+            <p class="small">${format(work.topNote)}</p>` : ""}
+            <dl class="facts">${rows([["担当", work.role], ["実装", work.build], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
+            </dl>
+          </div>
         </div>
       </section>`;
 }

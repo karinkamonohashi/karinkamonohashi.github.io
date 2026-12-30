@@ -122,7 +122,7 @@ test("トップ: 全作品を選べて、選ぶ先が1つずつある。下書�
 
 test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、なければ名前と画面を使う", async (t) => {
   const { root, run, read } = await setup(t, {
-    a: { scene: { title: "疲れた日", art: "images/a.svg", color: "#112233", dark: true, provisional: true } },
+    a: { scene: { title: "疲れた日", art: "images/a.svg", color: "#ddeeff", dark: "#112233", provisional: true } },
     b: { scene: { title: "", art: "images/a.webp" } },
     c: { name: "名前だけ" },
   });
@@ -132,9 +132,9 @@ test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、な
   assert.match(html, /<span class="art"><svg aria-hidden="true" focusable="false" viewBox="0 0 1 1"><\/svg><\/span>疲れた日/);
   assert.match(html, /<span class="art"><img src="images\/a\.webp" alt=""><\/span>作品/);
   assert.match(html, /<span class="art"><img [^>]*width="780"[^>]*alt=""><\/span>名前だけ/);
-  assert.match(html, /class="work tone deep" style="--c: #112233" id="a"/);
+  assert.match(html, /class="work tone" style="--c: light-dark\(#ddeeff, #112233\)" id="a"/);
   assert.match(html, /絵は仮のもの/);
-  assert.match(await read("works/a.html"), /class="top tone deep" style="--c: #112233"/);
+  assert.match(await read("works/a.html"), /class="top tone" style="--c: light-dark\(#ddeeff, #112233\)"/);
 });
 
 test("なくてもよい項目: これから、補足、チーム、本文の切り抜き", async (t) => {
@@ -183,7 +183,9 @@ test("間違いは、ファイル名と直し方を書いたエラーで止め�
     [{ a: { summary: "" } }, /content\/works\/a\.json: 「summary」が/],
     [{ a: { build: "" } }, /「build」が/],
     [{ a: { screens: [] } }, /「screens」が 0 枚です/],
-    [{ a: { scene: { title: "場面", color: "red" } } }, /「scene\.color」の「red」は使えません/],
+    [{ a: { scene: { title: "場面", color: "red", dark: "#112233" } } }, /「scene\.color」の「red」は使えません/],
+    [{ a: { scene: { title: "場面", color: "#ddeeff" } } }, /「scene\.dark」の「」は使えません/],
+    [{ a: { screens: [image, image, image, image] } }, /「screens」が 4 枚です/],
     [{ a: { scene: { title: "場面", art: "images/none.svg" } } }, /絵 images\/none\.svg が見つかりません/],
     [{ works: {} }, /「works」はトップのほかの場所/],
     [{ a: { screens: [{ ...image, src: "images/none.webp" }] } }, /画像 images\/none\.webp が見つかりません/],

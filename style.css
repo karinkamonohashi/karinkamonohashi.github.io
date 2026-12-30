@@ -1,12 +1,12 @@
 /*
   全ページ共通の見た目。作品ごとのCSSは書かない。
-  作品の面の色は scene.color（.tone の --c）から作る。
+  作品の面の色は scene.color と scene.dark で決まる。
   文字は細め（400と500）だけを使い、色は作品の画面にまかせる。
 */
 :root {
   /* light-dark(明るい画面の色, 暗い画面の色)。ふだんは端末の設定に合わせ、ボタンで選ぶと data-theme が優先される */
   color-scheme: light dark;
-  --bg: light-dark(#f6f7f8, #1a1d26);
+  --bg: light-dark(#fdfdfc, #1a1d26);
   --ink: light-dark(#2a3140, #f2f4f8);
   --sub: light-dark(#636874, #adafb5);
   --rule: light-dark(#c5c7cc, #4e5158);
@@ -22,9 +22,8 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-/* 作品の面。アプリの色（--c）を地の色にまぜて作る。どんな色でも文字が読める割合にしてある */
-.tone { --bg: light-dark(color-mix(in srgb, var(--c) 26%, #f6f7f8), color-mix(in srgb, var(--c) 22%, #16181f)); --sub: light-dark(#454c5b, #c9ced8); --rule: color-mix(in srgb, var(--ink) 24%, var(--bg)); }
-.deep { --bg: light-dark(color-mix(in srgb, var(--c) 36%, #0c1a22), color-mix(in srgb, var(--c) 20%, #0c1118)); --ink: #fff; --sub: #dde2e8; --line: #dde2e8; }
+/* 作品の面。色（--c）は作品のJSONにある */
+.tone { --bg: var(--c); --sub: light-dark(#4d5563, #c3c8d0); --rule: color-mix(in srgb, var(--ink) 20%, var(--bg)); }
 @media (min-width: 68.75rem) {
   :root { --gutter: max(6vw, (100vw - 78rem) / 2); --pad: 6rem; }
 }
@@ -118,7 +117,7 @@ main:focus, .work:focus { outline: none; }
 .stage.on > [hidden] { align-self: start; }
 .work, .top { background: var(--bg); color: var(--ink); }
 .work { scroll-margin-top: 1rem; }
-.work .wrap { padding-top: 2rem; }
+.work .wrap { padding-block: 2rem 2.5rem; }
 h3 { font-size: 1.25rem; }
 .voice { font-size: .9375rem; color: var(--sub); }
 .sum { color: var(--sub); }
@@ -128,10 +127,12 @@ h3 { font-size: 1.25rem; }
 .facts dt { flex: 0 0 4.6em; color: var(--sub); }
 /* 済んだことと、これからすることの分け目 */
 .facts .next { margin-top: .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
-.work .links { margin-top: .75rem; }
-.screens { display: flex; justify-content: center; align-items: end; gap: .875rem; margin-top: 2rem; }
+.work .links { margin-top: 1rem; }
+.screens { display: flex; justify-content: center; gap: .875rem; margin-top: 1.5rem; }
 .screens .shot { flex: 1 1 0; min-width: 0; max-width: 17rem; aspect-ratio: 10 / 14; }
 .screens .wide { max-width: none; aspect-ratio: auto; }
+/* 狭い画面で3枚並べると小さすぎるので、2枚目までにする */
+@media (max-width: 68.74rem) { .screens .shot:nth-child(n + 3) { display: none; } }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 /* 章。1つずつ面の色を変えて、分け目を見せる */
@@ -149,9 +150,9 @@ h3 { font-size: 1.25rem; }
 .skill dl div { padding-block: .2rem; }
 .skill .small + dl { margin-top: .5rem; }
 /* 隣り合う面は、明るい画面でも暗い画面でも明るさに差をつける */
-#about { --bg: light-dark(#ffffff, #262a36); --sub: light-dark(#696e78, #b1b3ba); --rule: light-dark(#ccced1, #575a65); }
-#awards { --bg: light-dark(#c3cdde, #3d4555); --sub: light-dark(#474f5f, #b8bcc4); --rule: light-dark(#9ea8b8, #686f7c); }
-#contact { --bg: light-dark(#2f3a52, #4a5772); --ink: #fff; --sub: light-dark(#c5c8cf, #d4d8de); --rule: light-dark(#61697c, #757f94); --line: light-dark(#c5c8cf, #d4d8de); }
+#about { --bg: light-dark(#fdfdfc, #1a1d26); --sub: light-dark(#696e78, #b1b3ba); --rule: light-dark(#ccced1, #575a65); }
+#awards { --bg: light-dark(#e4e8ee, #2b3140); --sub: light-dark(#565e6d, #b8bcc4); --rule: light-dark(#bcc3ce, #5a6170); }
+#contact { --bg: light-dark(#2f3a52, #35405a); --ink: #fff; --sub: light-dark(#c5c8cf, #d4d8de); --rule: light-dark(#61697c, #757f94); --line: light-dark(#c5c8cf, #d4d8de); }
 
 /* 見出しと中身が並ぶ所（作品のページ） */
 .about { display: grid; gap: 2.75rem; padding-block: var(--pad); }
@@ -192,12 +193,14 @@ details p { padding-bottom: 1.25rem; }
   .art { max-width: 15rem; margin-bottom: 1rem; }
   .many .art { max-width: 12rem; }
 
-  .work .wrap { display: grid; grid-template-columns: min(22rem, 34%) minmax(0, 1fr); gap: 3.5rem; padding-top: 4rem; }
-  .text { padding-bottom: 4rem; }
+  /* 左に大きな画面、右に説明。説明は画面の高さの真ん中にそろえる */
+  .work .wrap { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) min(22rem, 32%); column-gap: 3.5rem; padding-block: 4rem 5rem; }
+  .lead { grid-area: 2 / 2; }
+  .text { grid-area: 3 / 2; }
   h3 { font-size: 1.625rem; }
   .voice { font-size: 1rem; }
-  .screens { justify-content: end; align-self: end; gap: 1.75rem; margin-top: 0; }
-  .screens .shot { aspect-ratio: 780 / 1230; }
+  .screens { grid-area: 1 / 1 / -1 / 2; justify-content: start; align-self: center; gap: 1.5rem; margin-top: 0; }
+  .screens .shot { aspect-ratio: 780 / 1500; }
   .screens .wide { aspect-ratio: auto; }
 
   .band .wrap { display: grid; grid-template-columns: min(22rem, 34%) minmax(0, 42rem); gap: 3.5rem; }

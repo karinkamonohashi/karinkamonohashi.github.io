@@ -2,7 +2,7 @@
   "order": 1,
   "draft": false,
   "name": "iTLフリマ",
-  "scene": { "title": "「教科書、|先輩から|買えないかな」", "art": "images/art/furima.svg", "provisional": true, "color": "#4a508d" },
+  "scene": { "title": "「教科書、|先輩から|買えないかな」", "art": "images/art/furima.svg", "provisional": true, "color": "#efebdf", "dark": "#2f2c25" },
   "summary": "教科書を授業名から探せる|フリマアプリです。",
   "role": "企画、仕様の決定、動作確認",
   "build": "AIと一緒",
@@ -11,7 +11,8 @@
   "topNote": "出品は見本です。",
   "screens": [
     { "src": "images/itl-furima-home.webp", "width": 780, "height": 1688, "alt": "iTLフリマの画面。授業名で探せる検索欄の下に、教科書が並ぶ" },
-    { "src": "images/itl-furima-trade.webp", "width": 780, "height": 1688, "alt": "iTLフリマの画面。受け渡しの日時と場所をチャットで相談している" }
+    { "src": "images/itl-furima-listing.webp", "width": 780, "height": 1688, "alt": "出品の画面。「情報システム論」の教科書の表紙と、1,200円の値段" },
+    { "src": "images/itl-furima-trade.webp", "width": 780, "height": 1688, "alt": "やりとりの画面。受け渡しの日時と場所をチャットで相談している" }
   ],
   "links": [
     { "label": "ログインなしで試す", "url": "https://itl-frima-demo.vercel.app/" },
