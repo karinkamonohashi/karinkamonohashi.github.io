@@ -2,7 +2,7 @@
   "order": 2,
   "draft": false,
   "name": "冒険日誌 Todooo",
-  "scene": { "title": "「今日はもう、|がんばれない」", "art": "images/art/todooo.svg", "provisional": true, "night": true },
+  "scene": { "title": "「何か|やらないと…」", "art": "images/art/todooo.svg", "provisional": true, "night": true },
   "summary": "できなかった日も責めない|Todoアプリです。",
   "role": "企画、仕様の決定、動作確認",
   "build": "AIと一緒",

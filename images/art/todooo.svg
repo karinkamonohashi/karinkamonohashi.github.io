@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300">
 <rect class="t" x="226" y="34" width="92" height="92" rx="4"/>
+<clipPath id="pane"><rect x="273" y="35" width="44" height="44"/></clipPath>
+<g clip-path="url(#pane)">
+<g class="sky day"><circle class="coat" cx="295" cy="57" r="9"/><path d="M295 40.5v3M295 70.5v3M278.5 57h3M308.5 57h3M283.3 45.3l2.2 2.2M304.5 66.5l2.2 2.2M283.3 68.7l2.2-2.2M304.5 47.5l2.2-2.2"/></g>
+<g class="sky dusk"><path class="moon" d="M300 48a15 15 0 1 0 8 22a13 13 0 0 1-8-22z"/></g>
+</g>
 <path d="M272 34v92M226 80h92"/>
-<path class="moon" d="M300 48a15 15 0 1 0 8 22a13 13 0 0 1-8-22z"/>
 <path class="w" d="M28 296V158q0-10 10-10h8q10 0 10 10v138"/>
 <rect class="w" x="56" y="238" width="282" height="26" rx="4"/>
 <path d="M328 264v32"/>
