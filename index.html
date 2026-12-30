@@ -37,7 +37,7 @@
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
-    <a href="index.html">karinkamonohashi</a>
+    <a class="brand big" href="index.html">karinkamonohashi</a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
@@ -63,6 +63,7 @@
 
     <section id="works" aria-labelledby="works-h">
       <h2 class="vh" id="works-h">作品</h2>
+      <p class="wrap small">絵は仮のものです。</p>
       <ul class="wrap pick">
         <li><a href="#furima"><span class="art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300">
 <rect class="w" x="190" y="270" width="136" height="30" rx="4"/>
@@ -212,18 +213,18 @@
 </g>
 </svg></span><span class="n">「どこに行っても、</span><span class="n">人だらけ」</span><span class="vh">（IntenTrip）</span></a></li>
       </ul>
-      <p class="wrap small mark">絵は仮のものです。</p>
-
-      <section class="work" id="furima" tabindex="-1" aria-labelledby="furima-h">
+      <div class="stage">
+      <section class="work tone" style="--c: #4a508d" id="furima" tabindex="-1" aria-labelledby="furima-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="furima-h"><span class="n">「教科書、</span><span class="n">先輩から</span><span class="n">買えないかな」</span> <span class="name">iTLフリマ</span></h3>
+            <h3 id="furima-h">iTLフリマ</h3>
+            <p class="voice"><span class="n">「教科書、</span><span class="n">先輩から</span><span class="n">買えないかな」</span></p>
             <p class="sum"><span class="n">教科書を授業名から探せる</span><span class="n">フリマアプリです。</span></p>
             <dl class="facts">
           <div><dt>担当</dt><dd>企画、仕様の決定、動作確認</dd></div>
           <div><dt>実装</dt><dd>AIと一緒</dd></div>
           <div><dt>技術</dt><dd><span class="n">Next.js、</span><span class="n">TypeScript、</span><span class="n">Supabase</span></dd></div>
-          <div><dt>これから</dt><dd>通報のボタンをつけ、教科書以外の物も出品できるようにします。</dd></div>
+          <div class="next"><dt>これから</dt><dd>通報のボタンをつけ、教科書以外の物も出品できるようにします。</dd></div>
             </dl>
             <p class="links"><a class="link" href="https://itl-frima-demo.vercel.app/">ログインなしで試す<span class="vh">（iTLフリマ）</span></a><a class="link" href="works/furima.html">詳しく見る<span class="vh">（iTLフリマ）</span></a></p>
             <p class="small">出品は見本です。</p>
@@ -232,16 +233,17 @@
         </div>
       </section>
 
-      <section class="work night" id="todooo" tabindex="-1" aria-labelledby="todooo-h">
+      <section class="work tone deep" style="--c: #47aba9" id="todooo" tabindex="-1" aria-labelledby="todooo-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="todooo-h"><span class="n">「何か</span><span class="n">やらないと…」</span> <span class="name">冒険日誌 Todooo</span></h3>
+            <h3 id="todooo-h">冒険日誌 Todooo</h3>
+            <p class="voice"><span class="n">「何か</span><span class="n">やらないと…」</span></p>
             <p class="sum"><span class="n">できなかった日も責めない</span><span class="n">Todoアプリです。</span></p>
             <dl class="facts">
           <div><dt>担当</dt><dd>企画、仕様の決定、動作確認</dd></div>
           <div><dt>実装</dt><dd>AIと一緒</dd></div>
           <div><dt>技術</dt><dd><span class="n">HTML、</span><span class="n">CSS、</span><span class="n">JavaScript、</span><span class="n">Cloudflare</span></dd></div>
-          <div><dt>これから</dt><dd>相棒の会話の種類を増やし、場面に合う内容に直していきます。</dd></div>
+          <div class="next"><dt>これから</dt><dd>相棒の会話の種類を増やし、場面に合う内容に直していきます。</dd></div>
             </dl>
             <p class="links"><a class="link" href="works/todooo.html">詳しく見る<span class="vh">（冒険日誌 Todooo）</span></a></p>
             <p class="small">画面のドット絵は外部の素材（Tiny Swords）です。</p>
@@ -250,10 +252,11 @@
         </div>
       </section>
 
-      <section class="work" id="intentrip" tabindex="-1" aria-labelledby="intentrip-h">
+      <section class="work tone" style="--c: #f19149" id="intentrip" tabindex="-1" aria-labelledby="intentrip-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="intentrip-h"><span class="n">「どこに行っても、</span><span class="n">人だらけ」</span> <span class="name">IntenTrip</span></h3>
+            <h3 id="intentrip-h">IntenTrip</h3>
+            <p class="voice"><span class="n">「どこに行っても、</span><span class="n">人だらけ」</span></p>
             <p class="sum"><span class="n">混雑を避けた旅行プランを</span><span class="n">作るWebアプリです。</span></p>
             <p>4人チームで作り、ハッカソンの決勝に進みました。</p>
             <dl class="facts">
@@ -267,23 +270,52 @@
           <div class="screens"><div class="shot"><img src="images/intentrip-home.webp" width="780" height="1234" alt="IntenTripの画面。京都の地図に、回る順番が番号で示されている"></div><div class="shot"><img src="images/intentrip-schedule.webp" width="780" height="1430" alt="IntenTripの画面。場所ごとの時刻と混み具合が並ぶ"></div></div>
         </div>
       </section>
+      </div>
     </section>
     <script>
     (() => {
       const links = [...document.querySelectorAll(".pick a")];
       const panels = links.map((a) => document.getElementById(a.hash.slice(1)));
-      const open = (n) => links.forEach((a, i) => {
-        if (i === n) { a.setAttribute("aria-current", "true"); panels[i].removeAttribute("hidden"); }
-        else { a.removeAttribute("aria-current"); panels[i].setAttribute("hidden", "until-found"); }
-      });
+      const stage = document.querySelector(".stage");
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      let now = -1;
+      let moves = [];
+      const open = (n) => {
+        now = n;
+        links.forEach((a, i) => {
+          if (i === n) { a.setAttribute("aria-current", "true"); panels[i].removeAttribute("hidden"); }
+          else { a.removeAttribute("aria-current"); panels[i].setAttribute("hidden", "until-found"); }
+        });
+      };
+      // 下線と三角は前の作品から今の作品へ、詳細は並び順の向きへ、横にすべらせる
+      const slide = (n) => {
+        moves.forEach((m) => m.cancel());
+        const old = now;
+        const from = links[old].getBoundingClientRect();
+        const height = stage.offsetHeight;
+        open(n);
+        if (old === n || still.matches) return;
+        const to = links[n].getBoundingClientRect();
+        const height2 = stage.offsetHeight;
+        const side = n > old ? 100 : -100;
+        const timing = { duration: 650, easing: "cubic-bezier(.3, .7, .15, 1)" };
+        panels[old].removeAttribute("hidden");
+        moves = [
+          links[n].animate({ transform: [`translateX(${from.left + from.width / 2 - to.left - to.width / 2}px)`, "none"] }, { ...timing, pseudoElement: "::before" }),
+          links[n].animate({ transform: [`translate(${from.left - to.left}px, ${from.bottom - to.bottom}px) scaleX(${from.width / to.width})`, "none"] }, { ...timing, pseudoElement: "::after" }),
+          panels[old].animate({ transform: ["none", `translateX(${-side}%)`] }, timing),
+          panels[n].animate({ transform: [`translateX(${side}%)`, "none"] }, timing),
+          stage.animate({ height: [`${height}px`, `${height2}px`] }, timing),
+        ];
+        // 途中でほかの作品を選んだときは、そちらの動きにまかせる
+        moves[2].onfinish = () => { if (now !== old) panels[old].setAttribute("hidden", "until-found"); };
+      };
       const fromHash = () => links.findIndex((a) => a.hash === location.hash);
       links.forEach((a, i) => {
         a.addEventListener("click", (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
-          // 別の作品に変えたときだけ、ふわっと出す
-          if (!a.hasAttribute("aria-current")) panels.forEach((p, n) => p.classList.toggle("rise", n === i));
-          open(i);
+          slide(i);
           history.replaceState(null, "", a.hash);
           panels[i].focus({ preventScroll: true });
           // 選ぶ所を画面の上へ送る。詳細を見ながら、続けてほかの作品も選べる
@@ -292,44 +324,69 @@
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
+      stage.classList.add("on");
       open(Math.max(0, fromHash()));
     })();
   </script>
 
-    <div class="wrap about">
-      <section aria-labelledby="about-h">
+    <section class="band" id="about" aria-labelledby="about-h">
+      <div class="wrap">
         <h2 id="about-h">自分について</h2>
         <p>プログラミングは、書いたコードが思ったとおりに動くことと、デザインも含めて自分で形にできるところが好きです。</p>
-      </section>
-      <section id="awards" aria-labelledby="awards-h">
+      </div>
+    </section>
+    <section class="band" id="awards" aria-labelledby="awards-h">
+      <div class="wrap">
         <h2 id="awards-h">実績と活動</h2>
-        <dl>
-          <div><dt>最優秀賞</dt><dd>リクナビのインターンシップ、2025年<span class="n">（約12チーム中）</span><br><span class="n">チームで参加し、</span><span class="n">企画と発表を担当</span></dd></div>
-          <div><dt>決勝進出</dt><dd><span class="n">DevFest GDGoC Japan</span> <span class="n">Hackathon 2026、</span><span class="n">2026年11月</span><span class="n">（決勝は9チーム）</span><br><span class="n">4人チームで、</span><span class="n">使いやすさの検証と</span><span class="n">プレゼンを担当</span><br><a class="link" href="works/intentrip.html">IntenTrip の詳細を見る</a></dd></div>
+        <div>
+          <dl>
+          <div><dt class="result">最優秀賞</dt><dd>リクナビのインターンシップ、2025年<span class="n">（約12チーム中）</span><br><span class="n">チームで参加し、</span><span class="n">企画と発表を担当</span></dd></div>
+          <div><dt class="result">決勝進出</dt><dd><span class="n">DevFest GDGoC Japan</span> <span class="n">Hackathon 2026、</span><span class="n">2026年11月</span><span class="n">（決勝は9チーム）</span><br><span class="n">4人チームで、</span><span class="n">使いやすさの検証と</span><span class="n">プレゼンを担当</span><br><a class="link" href="works/intentrip.html">IntenTrip の詳細を見る</a></dd></div>
+          </dl>
+          <dl class="rest">
           <div><dt>留学2回</dt><dd>フィリピン、韓国</dd></div>
           <div><dt>TOEIC</dt><dd>835点</dd></div>
           <div><dt>個別指導</dt><dd>講師</dd></div>
-        </dl>
-      </section>
-      <section id="skills" aria-labelledby="skills-h">
+          </dl>
+        </div>
+      </div>
+    </section>
+    <section class="band" id="skills" aria-labelledby="skills-h">
+      <div class="wrap">
         <h2 id="skills-h">技術</h2>
         <div>
-          <dl>
-          <div><dt>自分で書ける</dt><dd><span class="n">HTML、</span><span class="n">CSS、</span><span class="n">Python</span></dd></div>
-          <div><dt>授業で学んだ</dt><dd><span class="n">Ruby、</span><span class="n">C</span></dd></div>
+          <section class="skill">
+            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle class="k" cx="12" cy="8" r="5"/></svg><span>自分で書ける</span></h3>
+            <div>
+              <p><span class="n">HTML、</span><span class="n">CSS、</span><span class="n">Python</span></p>
+            </div>
+          </section>
+          <section class="skill">
+            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="5"/></svg><span>授業で学んだ</span></h3>
+            <div>
+              <p><span class="n">Ruby、</span><span class="n">C</span></p>
+            </div>
+          </section>
+          <section class="skill">
+            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5"/><circle cx="16" cy="8" r="5"/></svg><span><span class="n">Claude Code（AI）と</span><span class="n">一緒に使った</span></span></h3>
+            <div>
+              <p class="small">iTLフリマと冒険日誌 Todooo で使いました。</p>
+              <dl>
           <div><dt>画面</dt><dd><span class="n">JavaScript、</span><span class="n">TypeScript、</span><span class="n">React、</span><span class="n">Next.js、</span><span class="n">Tailwind CSS</span></dd></div>
           <div><dt>データと処理</dt><dd><span class="n">Supabase、</span><span class="n">Cloudflare Workers</span></dd></div>
           <div><dt>公開と管理</dt><dd><span class="n">Vercel、</span><span class="n">Git、</span><span class="n">GitHub</span></dd></div>
-          <div><dt>AIツール</dt><dd>Claude Code</dd></div>
-          </dl>
-          <p class="small"><span class="n">「画面」から「公開と管理」までは、</span><span class="n">iTLフリマと冒険日誌 Todooo で、</span><span class="n">Claude Code（AI）と一緒に</span><span class="n">使った技術です。</span></p>
+              </dl>
+            </div>
+          </section>
         </div>
-      </section>
-      <section id="contact" aria-labelledby="contact-h">
+      </div>
+    </section>
+    <section class="band" id="contact" aria-labelledby="contact-h">
+      <div class="wrap">
         <h2 id="contact-h">連絡先</h2>
         <p class="links"><a class="link" href="https://github.com/karinkamonohashi">GitHub</a></p>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 </body>
 </html>

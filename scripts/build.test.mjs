@@ -16,7 +16,7 @@ const site = {
   name: "名前", affiliation: "所属", github: "https://example.com",
   headline: "見出し", intro: "はじめに", description: "説明", about: "自分",
   awards: { title: "実績", items: [] }, activities: [],
-  skills: { title: "技術", groups: [], note: "注" },
+  skills: { title: "技術", groups: [] },
 };
 
 /** 一時フォルダに content/ を作る。works は { slug: 上書き } */
@@ -46,11 +46,17 @@ test("記法: 折り返し、改行、強調だけをHTMLにし、ほかはエ�
 });
 
 test("技術: 値が空の行は出さない", async (t) => {
-  const groups = [{ label: "書ける行", value: "" }, { label: "勉強中の行", value: "Python" }];
-  const { run, read } = await setup(t, { a: {} }, { skills: { title: "技術", groups, note: "注" } });
+  const groups = [
+    { label: "書ける行", value: "" },
+    { label: "勉強中の行", mark: "solo", value: "Python" },
+    { label: "まとまり", mark: "pair", note: "補足", items: [{ label: "画面", value: "React" }] },
+  ];
+  const { run, read } = await setup(t, { a: {} }, { skills: { title: "技術", groups } });
   assert.equal(await run(), 0);
   const html = await read("index.html");
-  assert.match(html, /<dt>勉強中の行<\/dt><dd>Python<\/dd>/);
+  assert.match(html, /<span>勉強中の行<\/span><\/h3>\s*<div>\s*<p>Python<\/p>/);
+  assert.match(html, /まとまり[\s\S]*補足[\s\S]*<dt>画面<\/dt><dd>React<\/dd>/);
+  assert.equal(html.match(/<svg viewBox="0 0 24 16"/g).length, 2, "印は、出ている行の数だけ");
   assert.doesNotMatch(html, /書ける行/);
 });
 
@@ -116,7 +122,7 @@ test("トップ: 全作品を選べて、選ぶ先が1つずつある。下書�
 
 test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、なければ名前と画面を使う", async (t) => {
   const { root, run, read } = await setup(t, {
-    a: { scene: { title: "疲れた日", art: "images/a.svg", night: true, provisional: true } },
+    a: { scene: { title: "疲れた日", art: "images/a.svg", color: "#112233", dark: true, provisional: true } },
     b: { scene: { title: "", art: "images/a.webp" } },
     c: { name: "名前だけ" },
   });
@@ -126,9 +132,9 @@ test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、な
   assert.match(html, /<span class="art"><svg aria-hidden="true" focusable="false" viewBox="0 0 1 1"><\/svg><\/span>疲れた日/);
   assert.match(html, /<span class="art"><img src="images\/a\.webp" alt=""><\/span>作品/);
   assert.match(html, /<span class="art"><img [^>]*width="780"[^>]*alt=""><\/span>名前だけ/);
-  assert.match(html, /class="work night" id="a"/);
+  assert.match(html, /class="work tone deep" style="--c: #112233" id="a"/);
   assert.match(html, /絵は仮のもの/);
-  assert.match(await read("works/a.html"), /class="top night"/);
+  assert.match(await read("works/a.html"), /class="top tone deep" style="--c: #112233"/);
 });
 
 test("なくてもよい項目: これから、補足、チーム、本文の切り抜き", async (t) => {
@@ -177,6 +183,7 @@ test("間違いは、ファイル名と直し方を書いたエラーで止め�
     [{ a: { summary: "" } }, /content\/works\/a\.json: 「summary」が/],
     [{ a: { build: "" } }, /「build」が/],
     [{ a: { screens: [] } }, /「screens」が 0 枚です/],
+    [{ a: { scene: { title: "場面", color: "red" } } }, /「scene\.color」の「red」は使えません/],
     [{ a: { scene: { title: "場面", art: "images/none.svg" } } }, /絵 images\/none\.svg が見つかりません/],
     [{ works: {} }, /「works」はトップのほかの場所/],
     [{ a: { screens: [{ ...image, src: "images/none.webp" }] } }, /画像 images\/none\.webp が見つかりません/],
