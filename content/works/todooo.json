@@ -12,7 +12,9 @@
   "screens": [
     { "src": "images/todooo-home-pc.webp", "width": 1440, "height": 900, "alt": "冒険日誌 Todooo の画面。左に「皿洗い」などの今日やること、右に相棒が暮らすドット絵の島" }
   ],
-  "links": [],
+  "links": [
+    { "label": "ログインなしで試す", "url": "https://todooo.sakaida0226.workers.dev/" }
+  ],
   "note": "コードは公開していません。画面の絵には外部の素材（Tiny Swords）を使っています。",
   "detailScreens": [
     { "src": "images/todooo-home-pc.webp", "width": 1440, "height": 900, "alt": "パソコンの画面。左に「皿洗い」などの今日やること、右に相棒が暮らすドット絵の島", "caption": "相棒が暮らす島" },
