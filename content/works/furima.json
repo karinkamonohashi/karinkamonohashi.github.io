@@ -2,7 +2,7 @@
   "order": 1,
   "draft": false,
   "name": "iTLフリマ",
-  "scene": { "title": "授業の教科書を|買うとき", "art": "images/art/furima.svg", "provisional": true },
+  "scene": { "title": "「教科書、|先輩から|買えないかな」", "art": "images/art/furima.svg", "provisional": true },
   "summary": "教科書を授業名から探せる|フリマアプリです。",
   "role": "企画、仕様の決定、動作確認",
   "build": "AIと一緒",

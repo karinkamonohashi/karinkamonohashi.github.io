@@ -74,7 +74,7 @@
 <circle class="e" cx="10" cy="1" r="2.3"/>
 <path d="M9 11q4 1 6-1"/>
 </g>
-</svg></span><span class="n">授業の教科書を</span><span class="n">買うとき</span></a></li>
+</svg></span><span class="n">「教科書、</span><span class="n">先輩から</span><span class="n">買えないかな」</span><span class="vh">（iTLフリマ）</span></a></li>
         <li><a href="#todooo"><span class="art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300">
 <rect class="t" x="226" y="34" width="92" height="92" rx="4"/>
 <path d="M272 34v92M226 80h92"/>
@@ -95,7 +95,7 @@
 <circle class="w" cx="150" cy="268" r="6"/>
 <path class="w" d="M196 297q-6-40 12-42h34q18 2 12 42z"/>
 <path d="M212 255q12-22 26 0M206 276h40"/>
-</svg></span>疲れている日</a></li>
+</svg></span><span class="n">「今日はもう、</span><span class="n">がんばれない」</span><span class="vh">（冒険日誌 Todooo）</span></a></li>
         <li><a href="#intentrip"><span class="art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 -13 376 313">
 <path class="t" d="M150 92Q250 66 350 92L364 62Q250 48 136 62Z"/>
 <path class="w" d="M172 90h156v26H172z"/>
@@ -180,14 +180,14 @@
 <circle class="e" cx="10" cy="1" r="2.3"/>
 <path d="M9 11q4 1 6-1"/>
 </g>
-</svg></span><span class="n">旅行で混雑を</span><span class="n">避けたいとき</span></a></li>
+</svg></span><span class="n">「どこに行っても、</span><span class="n">人だらけ」</span><span class="vh">（IntenTrip）</span></a></li>
       </ul>
       <p class="wrap small mark">絵は仮のものです。</p>
 
       <section class="work" id="furima" tabindex="-1" aria-labelledby="furima-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="furima-h"><span class="n">授業の教科書を</span><span class="n">買うとき</span> <span class="name">iTLフリマ</span></h3>
+            <h3 id="furima-h"><span class="n">「教科書、</span><span class="n">先輩から</span><span class="n">買えないかな」</span> <span class="name">iTLフリマ</span></h3>
             <p class="sum"><span class="n">教科書を授業名から探せる</span><span class="n">フリマアプリです。</span></p>
             <dl class="facts">
           <div><dt>担当</dt><dd>企画、仕様の決定、動作確認</dd></div>
@@ -205,7 +205,7 @@
       <section class="work night" id="todooo" tabindex="-1" aria-labelledby="todooo-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="todooo-h">疲れている日 <span class="name">冒険日誌 Todooo</span></h3>
+            <h3 id="todooo-h"><span class="n">「今日はもう、</span><span class="n">がんばれない」</span> <span class="name">冒険日誌 Todooo</span></h3>
             <p class="sum"><span class="n">できなかった日も責めない</span><span class="n">Todoアプリです。</span></p>
             <dl class="facts">
           <div><dt>担当</dt><dd>企画、仕様の決定、動作確認</dd></div>
@@ -223,7 +223,7 @@
       <section class="work" id="intentrip" tabindex="-1" aria-labelledby="intentrip-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="intentrip-h"><span class="n">旅行で混雑を</span><span class="n">避けたいとき</span> <span class="name">IntenTrip</span></h3>
+            <h3 id="intentrip-h"><span class="n">「どこに行っても、</span><span class="n">人だらけ」</span> <span class="name">IntenTrip</span></h3>
             <p class="sum"><span class="n">混雑を避けた旅行プランを</span><span class="n">作るWebアプリです。</span></p>
             <p>4人チームで作り、ハッカソンの決勝に進みました。</p>
             <dl class="facts">
@@ -251,11 +251,13 @@
         a.addEventListener("click", (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
+          // 別の作品に変えたときだけ、ふわっと出す
+          if (!a.hasAttribute("aria-current")) panels.forEach((p, n) => p.classList.toggle("rise", n === i));
           open(i);
           history.replaceState(null, "", a.hash);
           panels[i].focus({ preventScroll: true });
-          // 開いた所が画面の下に隠れるときだけ、選ぶ所を上へ送る
-          if (panels[i].getBoundingClientRect().top > innerHeight * 0.6) document.querySelector(".pick").scrollIntoView();
+          // 選ぶ所を画面の上へ送る。詳細を見ながら、続けてほかの作品も選べる
+          document.querySelector(".pick").scrollIntoView();
         });
         panels[i].addEventListener("beforematch", () => open(i));
       });
