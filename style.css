@@ -94,6 +94,10 @@ main:focus, .work:focus { outline: none; }
 .t { fill: var(--t); }
 .coat { fill: var(--coat); }
 .moon { fill: var(--moon); }
+/* 窓の空。明るい画面では太陽（.day）、暗い画面では月（.dusk）が見え、もう一方は窓の下に沈む */
+.sky { transform-box: fill-box; transform-origin: center; }
+:root[data-theme="dark"] .day, :root:not([data-theme]) .day { transform: translateY(48px) rotate(-90deg); }
+:root[data-theme="light"] .dusk { transform: translateY(48px) rotate(40deg); }
 .k, .e { fill: var(--line); }
 .e { stroke: none; }
 .lo { fill: none; }
@@ -179,9 +183,12 @@ details p { padding-bottom: 1.25rem; }
   .strip .wide { flex-basis: 43rem; }
 }
 
-/* 選んだ作品が、ふわっと浮かんで出る。動きを減らす設定の端末では動かさない */
+/* 選んだ作品はふわっと浮かんで出て、窓の太陽と月は入れ替わる。動きを減らす設定の端末では動かさない */
 @media (prefers-reduced-motion: no-preference) {
   .pick a { transition: color .4s, border-color .4s; }
+  /* 沈むほうが先に動き、少し遅れて次が昇る */
+  .sky { transition: transform .6s ease-in; }
+  :root[data-theme="light"] .day, :root[data-theme="dark"] .dusk { transition: transform .9s .35s cubic-bezier(.2, .8, .3, 1); }
   .rise { animation: fade .7s ease-out; }
   .rise .wrap { animation: lift .9s cubic-bezier(.2, .7, .2, 1); }
 }
