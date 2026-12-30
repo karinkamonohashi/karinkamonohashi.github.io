@@ -200,6 +200,34 @@ const rows = (entries) => entries.filter(([, value]) => isText(value)).map(row).
 const link = (work, href, label) =>
   `<a class="link" href="${escapeHtml(href)}">${format(label)}<span class="vh">（${plain(work.name)}）</span></a>`;
 
+// 明るさの切り替え。選んだ明るさをブラウザに覚えさせ、端末の設定と同じに戻したら忘れて、また端末に合わせる。
+// 開いた瞬間に違う色が見えないように、<head> で動かす
+const THEME_SCRIPT = `<script>
+    (() => {
+      const root = document.documentElement;
+      const system = matchMedia("(prefers-color-scheme: dark)");
+      const fromSystem = () => (system.matches ? "dark" : "light");
+      const load = () => { try { return localStorage.getItem("theme"); } catch { return null; } };
+      const save = (theme) => { try { theme ? localStorage.setItem("theme", theme) : localStorage.removeItem("theme"); } catch {} };
+      const apply = () => { const saved = load(); root.dataset.theme = saved === "dark" || saved === "light" ? saved : fromSystem(); };
+      apply();
+      system.addEventListener("change", apply);
+      addEventListener("storage", apply);
+      addEventListener("pageshow", (event) => { if (event.persisted) apply(); });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".theme")) return;
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        save(next === fromSystem() ? null : next);
+      });
+    })();
+  </script>`;
+
+const THEME_BUTTON = `<button class="theme" type="button" aria-label="明るい画面と暗い画面を切り替える" title="明るい画面と暗い画面を切り替える">
+        <svg class="crescent" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>`;
+
 function page({ site, title, description, base, body }) {
   const home = base ? "../index.html" : "";
   const meta = { title: escapeHtml(title), description: escapeHtml(description) };
@@ -213,6 +241,7 @@ ${MARK}
   <meta name="description" content="${meta.description}">
   <meta property="og:title" content="${meta.title}">
   <meta property="og:description" content="${meta.description}">
+  ${THEME_SCRIPT}
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,14 +252,17 @@ ${MARK}
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
     <a href="${base}index.html">${plain(site.name)}</a>
-    <nav aria-label="メニュー">
-      <ul>
-        <li><a href="${home}#works">作品</a></li>
-        <li><a href="${home}#awards">実績</a></li>
-        <li><a href="${home}#skills">技術</a></li>
-        <li><a href="${home}#contact">連絡先</a></li>
-      </ul>
-    </nav>
+    <div class="menu">
+      <nav aria-label="メニュー">
+        <ul>
+          <li><a href="${home}#works">作品</a></li>
+          <li><a href="${home}#awards">実績</a></li>
+          <li><a href="${home}#skills">技術</a></li>
+          <li><a href="${home}#contact">連絡先</a></li>
+        </ul>
+      </nav>
+      ${THEME_BUTTON}
+    </div>
   </header>
 
   <main id="main" tabindex="-1">

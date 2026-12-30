@@ -66,6 +66,16 @@ test("志望職種とメール: 書いたときだけ出す", async (t) => {
   assert.match(html, /href="mailto:a@example\.com"/);
 });
 
+test("明るさの切り替え: 全ページに、ボタンと、色が決まる前に動くスクリプトがある", async (t) => {
+  const { run, read } = await setup(t, { a: {} });
+  await run();
+  for (const file of ["index.html", "works/a.html"]) {
+    const html = await read(file);
+    assert.equal(html.match(/<button class="theme" type="button" aria-label="[^"]+"/g)?.length, 1);
+    assert.ok(html.indexOf("dataset.theme") < html.indexOf('rel="stylesheet"'), file);
+  }
+});
+
 test("期間の表記", () => {
   assert.equal(formatPeriod("2026-11-28", "2026-12-28"), "2026年11月28日〜12月28日");
   assert.equal(formatPeriod("2026-12-31", "2027-01-01"), "2026年12月31日〜2027年1月1日");
