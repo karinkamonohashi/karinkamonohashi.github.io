@@ -4,26 +4,25 @@
   文字は細め（400と500）だけを使い、色は作品の画面にまかせる。
 */
 :root {
+  /* light-dark(明るい画面の色, 暗い画面の色)。ふだんは端末の設定に合わせ、ボタンで選ぶと data-theme が優先される */
   color-scheme: light dark;
-  --bg: #f6f7f8;
-  --ink: #2a3140;
-  --sub: #5c6475;
-  --rule: #d5d9e0;
+  --bg: light-dark(#f6f7f8, #1b1e24);
+  --ink: light-dark(#2a3140, #e9ebf0);
+  --sub: light-dark(#5c6475, #adb4c1);
+  --rule: light-dark(#d5d9e0, #383d47);
   /* ここから下は絵の色: 線、白い面、淡い面、服、月 */
-  --line: #5d6880;
-  --w: #fff;
-  --t: #dfe3ea;
-  --coat: #dcbf7f;
-  --moon: #fff;
+  --line: light-dark(#5d6880, #8f99ae);
+  --w: light-dark(#fff, #262a32);
+  --t: light-dark(#dfe3ea, #363c48);
+  --coat: light-dark(#dcbf7f, #c9ab69);
+  --moon: light-dark(#fff, #e8dcb4);
 
   --gutter: max(1.25rem, (100vw - 40rem) / 2);
   --pad: 4rem;
 }
-.night { --bg: #2b3242; --ink: #eceef3; --sub: #b9c0ce; --rule: #566079; --line: #a7b0c4; }
-@media screen and (prefers-color-scheme: dark) {
-  :root { --bg: #1b1e24; --ink: #e9ebf0; --sub: #adb4c1; --rule: #383d47; --line: #8f99ae; --w: #262a32; --t: #363c48; --coat: #c9ab69; --moon: #e8dcb4; }
-  .night { --bg: #121419; --rule: #383d47; }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+.night { --bg: light-dark(#2b3242, #121419); --ink: #eceef3; --sub: #b9c0ce; --rule: light-dark(#566079, #383d47); --line: #a7b0c4; }
 @media (min-width: 68.75rem) {
   :root { --gutter: max(6vw, (100vw - 78rem) / 2); --pad: 6rem; }
 }
@@ -66,6 +65,14 @@ main:focus, .work:focus { outline: none; }
 .head ul { display: flex; flex-wrap: wrap; column-gap: .75rem; }
 .head a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
 .head a:hover { text-decoration: underline; text-underline-offset: .45em; }
+
+.menu { display: flex; align-items: center; column-gap: .75rem; }
+/* 明るさの切り替え。押すと変わる先の絵（月か太陽）を出す。スクリプトが動かないときは出さない */
+.theme { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:root[data-theme] .theme { display: inline-flex; }
+.theme svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.theme:hover svg { stroke-width: 2; }
+:root[data-theme="light"] .sun, :root[data-theme="dark"] .crescent { display: none; }
 
 /* 冒頭 */
 .hero { padding-block: 1.25rem 2.25rem; }
@@ -137,7 +144,7 @@ details p { padding-bottom: 1.25rem; }
 
 @media (min-width: 68.75rem) {
   .head { padding-block: 1.5rem .5rem; font-size: .875rem; }
-  .head ul { column-gap: 1.5rem; }
+  .head ul, .menu { column-gap: 1.5rem; }
   .hero { padding-block: 2rem 3rem; }
   .hero h1 { margin: 2.25rem 0 1.75rem; font-size: 2rem; }
   .intro { max-width: 46rem; }
@@ -178,8 +185,9 @@ details p { padding-bottom: 1.25rem; }
 
 /* 印刷: 閉じている作品も出し、背景色が刷られなくても読めるようにする */
 @media print {
+  :root { color-scheme: light !important; }
   .night { --bg: #fff; --ink: #2a3140; --sub: #5c6475; }
-  .head nav, .skip, .end, .top .link { display: none; }
+  .menu, .skip, .end, .top .link { display: none; }
   .work[hidden] { display: block !important; content-visibility: visible !important; }
   .screens .shot { max-width: 9rem; }
   .shot, dl div, .cutout { break-inside: avoid; }

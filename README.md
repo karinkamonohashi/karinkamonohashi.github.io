@@ -9,6 +9,9 @@ https://karinkamonohashi.github.io/
 
 手元では、`index.html` をブラウザで開くと、そのまま表示されます。
 
+画面の明るさは端末の設定に合わせます。右上のボタンで切り替えると、選んだ明るさをそのブラウザが覚えます。
+色は `style.css` の先頭に、`light-dark(明るい画面の色, 暗い画面の色)` の形でまとめています。
+
 ## 作品を足す
 
 1. `content/works/_template.json` をコピーして、`content/works/作品名.json` という名前にする (半角の小文字。ページのURLになる)
