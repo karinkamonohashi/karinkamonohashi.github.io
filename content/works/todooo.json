@@ -5,7 +5,6 @@
   "scene": { "title": "「何か|やらないと…」", "art": "images/art/todooo.svg", "provisional": true, "color": "#dce7e6", "dark": "#223030" },
   "summary": "できなかった日も責めない|Todoアプリです。",
   "role": "企画、仕様の決定、動作確認",
-  "build": "AIと一緒",
   "tech": "HTML、|CSS、|JavaScript、|Cloudflare",
   "future": "相棒の会話の種類を増やし、場面に合う内容に直していきます。",
   "topNote": "画面のドット絵は外部の素材（Tiny Swords）です。",

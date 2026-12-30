@@ -120,7 +120,7 @@ export async function validate({ site, works, root }) {
   const seenOrder = new Map();
   for (const work of works) {
     const { file, slug } = work;
-    need(file, work, ["name", "summary", "role", "build", "tech"]);
+    need(file, work, ["name", "summary", "role", "tech"]);
 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
       errors.push(`${file}: ファイル名は、半角の小文字・数字・ハイフンだけにしてください(ページのURLになります)。`);
@@ -315,7 +315,7 @@ function panel(work) {
           <div class="text">
             <p class="links">${main ? link(work, main.url, main.label) : ""}${link(work, `works/${work.slug}.html`, "詳しく見る")}</p>${work.topNote ? `
             <p class="small">${format(work.topNote)}</p>` : ""}
-            <dl class="facts">${rows([["担当", work.role], ["実装", work.build], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
+            <dl class="facts">${rows([["担当", work.role], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
             </dl>
           </div>
         </div>
@@ -460,7 +460,7 @@ function renderWork(site, work, next, record) {
 
   const facts = [
     ["担当", work.role],
-    ["実装", work.build],
+   
     ["チーム", work.team],
     ["技術", work.tech],
     ["時期", record ? formatPeriod(record.firstCommit, record.lastCommit) : work.period],
