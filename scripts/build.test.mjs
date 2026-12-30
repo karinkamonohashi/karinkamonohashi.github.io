@@ -9,7 +9,7 @@ const image = { src: "images/a.webp", width: 780, height: 1688, alt: "画面" };
 const work = (over = {}) => ({
   order: 1, name: "作品", summary: "助けるアプリです。",
   screens: [image], detailScreens: [image],
-  role: "企画", build: "AIと一緒", period: "2026年1月", tech: "HTML",
+  role: "企画", period: "2026年1月", tech: "HTML",
   sections: [{ title: "課題", items: [{ text: "本文" }] }], ...over,
 });
 const site = {
@@ -181,7 +181,7 @@ test("GitHubの記録があれば時期とコミット数に使い、なくて�
 test("間違いは、ファイル名と直し方を書いたエラーで止め、何も書かない", async (t) => {
   const cases = [
     [{ a: { summary: "" } }, /content\/works\/a\.json: 「summary」が/],
-    [{ a: { build: "" } }, /「build」が/],
+    [{ a: { role: "" } }, /「role」が/],
     [{ a: { screens: [] } }, /「screens」が 0 枚です/],
     [{ a: { scene: { title: "場面", color: "red", dark: "#112233" } } }, /「scene\.color」の「red」は使えません/],
     [{ a: { scene: { title: "場面", color: "#ddeeff" } } }, /「scene\.dark」の「」は使えません/],
