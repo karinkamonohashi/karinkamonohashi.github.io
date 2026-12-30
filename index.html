@@ -287,7 +287,7 @@
           else { a.removeAttribute("aria-current"); panels[i].setAttribute("hidden", "until-found"); }
         });
       };
-      // 下線と三角は前の作品から今の作品へ、詳細は並び順の向きへ、横にすべらせる
+      // 下線は前の作品から今の作品へ、詳細は並び順の向きへ、横にすべらせる
       const slide = (n) => {
         moves.forEach((m) => m.cancel());
         const old = now;
@@ -301,14 +301,13 @@
         const timing = { duration: 650, easing: "cubic-bezier(.3, .7, .15, 1)" };
         panels[old].removeAttribute("hidden");
         moves = [
-          links[n].animate({ transform: [`translateX(${from.left + from.width / 2 - to.left - to.width / 2}px)`, "none"] }, { ...timing, pseudoElement: "::before" }),
           links[n].animate({ transform: [`translate(${from.left - to.left}px, ${from.bottom - to.bottom}px) scaleX(${from.width / to.width})`, "none"] }, { ...timing, pseudoElement: "::after" }),
           panels[old].animate({ transform: ["none", `translateX(${-side}%)`] }, timing),
           panels[n].animate({ transform: [`translateX(${side}%)`, "none"] }, timing),
           stage.animate({ height: [`${height}px`, `${height2}px`] }, timing),
         ];
         // 途中でほかの作品を選んだときは、そちらの動きにまかせる
-        moves[2].onfinish = () => { if (now !== old) panels[old].setAttribute("hidden", "until-found"); };
+        moves[1].onfinish = () => { if (now !== old) panels[old].setAttribute("hidden", "until-found"); };
       };
       const fromHash = () => links.findIndex((a) => a.hash === location.hash);
       links.forEach((a, i) => {
