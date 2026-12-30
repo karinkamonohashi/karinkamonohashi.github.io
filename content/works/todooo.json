@@ -2,7 +2,7 @@
   "order": 2,
   "draft": false,
   "name": "冒険日誌 Todooo",
-  "scene": { "title": "「何か|やらないと…」", "art": "images/art/todooo.svg", "provisional": true, "color": "#47aba9", "dark": true },
+  "scene": { "title": "「何か|やらないと…」", "art": "images/art/todooo.svg", "provisional": true, "color": "#dce7e6", "dark": "#223030" },
   "summary": "できなかった日も責めない|Todoアプリです。",
   "role": "企画、仕様の決定、動作確認",
   "build": "AIと一緒",
@@ -10,8 +10,7 @@
   "future": "相棒の会話の種類を増やし、場面に合う内容に直していきます。",
   "topNote": "画面のドット絵は外部の素材（Tiny Swords）です。",
   "screens": [
-    { "src": "images/todooo-home.webp", "width": 780, "height": 1688, "alt": "冒険日誌 Todooo の画面。ドット絵の島に、家と相棒がいる" },
-    { "src": "images/todooo-board.webp", "width": 780, "height": 1688, "alt": "冒険日誌 Todooo の画面。「皿洗い」などのやることが、掲示板に貼られている" }
+    { "src": "images/todooo-home-pc.webp", "width": 1440, "height": 900, "alt": "冒険日誌 Todooo の画面。左に「皿洗い」などの今日やること、右に相棒が暮らすドット絵の島" }
   ],
   "links": [],
   "note": "コードは公開していません。画面の絵には外部の素材（Tiny Swords）を使っています。",
