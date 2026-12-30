@@ -20,6 +20,13 @@ const MARK = "<!-- 自動生成: scripts/build.mjs が content/ から作りま�
 // トップのページ内リンクで使っている名前
 const RESERVED = ["main", "works", "about", "awards", "skills", "contact"];
 
+// 技術の印。だれと書いたかを丸で表す: 自分（塗った丸）、授業（線の丸）、AIと一緒（重なる2つの丸）
+const MARKS = {
+  solo: '<circle class="k" cx="12" cy="8" r="5"/>',
+  class: '<circle cx="12" cy="8" r="5"/>',
+  pair: '<circle cx="8" cy="8" r="5"/><circle cx="16" cy="8" r="5"/>',
+};
+
 /** 利用者にそのまま見せてよいエラー */
 export class UserError extends Error {}
 
@@ -89,7 +96,7 @@ export async function validate({ site, works, root }) {
   const siteFile = "content/site.json";
   need(siteFile, site, ["name", "affiliation", "github", "headline", "intro", "description", "about"]);
   need(siteFile, site.awards, ["awards.title"]);
-  need(siteFile, site.skills, ["skills.title", "skills.note"]);
+  need(siteFile, site.skills, ["skills.title"]);
   for (const key of ["awards.items", "activities", "skills.groups"]) {
     const value = key.split(".").reduce((object, part) => object?.[part], site);
     if (!Array.isArray(value)) errors.push(`${siteFile}: 「${key}」がありません。[ ] で囲んだ一覧を入れてください。`);
@@ -103,7 +110,11 @@ export async function validate({ site, works, root }) {
   for (const row of list(site.activities)) need(siteFile, row, ["label", "value"]);
 
   // 技術の value は空でもよい(その行は画面に出ない)
-  for (const row of list(site.skills?.groups)) need(siteFile, row, ["label"]);
+  for (const row of list(site.skills?.groups)) {
+    need(siteFile, row, ["label"]);
+    if (row.mark && !MARKS[row.mark]) errors.push(`${siteFile}: 技術の mark「${row.mark}」は使えません。${Object.keys(MARKS).join("、")} のどれかにしてください。`);
+    for (const item of list(row.items)) need(siteFile, item, ["label", "value"]);
+  }
 
   const seenSlug = new Map();
   const seenOrder = new Map();
@@ -127,7 +138,8 @@ export async function validate({ site, works, root }) {
     if (!isText(work.period)) errors.push(`${file}: 「period」に時期を入れてください(例: 2026年11月)。`);
 
     // 選ぶ所の絵。なければ、画面の画像を代わりに使う
-    const { art } = work.scene ?? {};
+    const { art, color } = work.scene ?? {};
+    if (color && !/^#[0-9a-f]{6}$/i.test(color)) errors.push(`${file}: 「scene.color」の「${color}」は使えません。#4a508d のような形で書いてください。`);
     if (art && !(await exists(root, art))) {
       errors.push(`${file}: 絵 ${art} が見つかりません。ファイルを置くか、「scene.art」を "" にしてください。`);
     }
@@ -185,7 +197,10 @@ export function formatPeriod(first, last) {
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
 
 const isWide = (image) => image.width > image.height;
-const isNight = ({ scene }) => (scene?.night ? " night" : "");
+/** 作品の面の class と色。色から面を作る計算は style.css の .tone にある */
+const face = (name, { scene }) => (scene?.color
+  ? `class="${name} tone${scene.dark ? " deep" : ""}" style="--c: ${scene.color}"`
+  : `class="${name}"`);
 
 const img = ({ src, width, height, alt }, base = "", lazy = false) =>
   `<img src="${base}${escapeHtml(src)}" width="${Number(width)}" height="${Number(height)}"${lazy ? ' loading="lazy"' : ""} alt="${plain(alt)}">`;
@@ -251,7 +266,7 @@ ${MARK}
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
-    <a href="${base}index.html">${plain(site.name)}</a>
+    <a class="brand${base ? "" : " big"}" href="${base}index.html">${plain(site.name)}</a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
@@ -284,13 +299,14 @@ function panel(work) {
   const title = work.scene?.title;
   const [main] = list(work.links);
   return `
-      <section class="work${isNight(work)}" id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
+      <section ${face("work", work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
         <div class="wrap">
           <div class="text">
-            <h3 id="${work.slug}-h">${title ? `${format(title)} <span class="name">${format(work.name)}</span>` : format(work.name)}</h3>
+            <h3 id="${work.slug}-h">${format(work.name)}</h3>${title ? `
+            <p class="voice">${format(title)}</p>` : ""}
             <p class="sum">${format(work.summary)}</p>${work.topText ? `
             <p>${format(work.topText)}</p>` : ""}
-            <dl class="facts">${rows([["担当", work.role], ["実装", work.build], ["技術", work.tech], ["これから", work.future]])}
+            <dl class="facts">${rows([["担当", work.role], ["実装", work.build], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
             </dl>
             <p class="links">${main ? link(work, main.url, main.label) : ""}${link(work, `works/${work.slug}.html`, "詳しく見る")}</p>${work.topNote ? `
             <p class="small">${format(work.topNote)}</p>` : ""}
@@ -306,18 +322,46 @@ const SCRIPT = `<script>
     (() => {
       const links = [...document.querySelectorAll(".pick a")];
       const panels = links.map((a) => document.getElementById(a.hash.slice(1)));
-      const open = (n) => links.forEach((a, i) => {
-        if (i === n) { a.setAttribute("aria-current", "true"); panels[i].removeAttribute("hidden"); }
-        else { a.removeAttribute("aria-current"); panels[i].setAttribute("hidden", "until-found"); }
-      });
+      const stage = document.querySelector(".stage");
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      let now = -1;
+      let moves = [];
+      const open = (n) => {
+        now = n;
+        links.forEach((a, i) => {
+          if (i === n) { a.setAttribute("aria-current", "true"); panels[i].removeAttribute("hidden"); }
+          else { a.removeAttribute("aria-current"); panels[i].setAttribute("hidden", "until-found"); }
+        });
+      };
+      // 下線と三角は前の作品から今の作品へ、詳細は並び順の向きへ、横にすべらせる
+      const slide = (n) => {
+        moves.forEach((m) => m.cancel());
+        const old = now;
+        const from = links[old].getBoundingClientRect();
+        const height = stage.offsetHeight;
+        open(n);
+        if (old === n || still.matches) return;
+        const to = links[n].getBoundingClientRect();
+        const height2 = stage.offsetHeight;
+        const side = n > old ? 100 : -100;
+        const timing = { duration: 650, easing: "cubic-bezier(.3, .7, .15, 1)" };
+        panels[old].removeAttribute("hidden");
+        moves = [
+          links[n].animate({ transform: [\`translateX(\${from.left + from.width / 2 - to.left - to.width / 2}px)\`, "none"] }, { ...timing, pseudoElement: "::before" }),
+          links[n].animate({ transform: [\`translate(\${from.left - to.left}px, \${from.bottom - to.bottom}px) scaleX(\${from.width / to.width})\`, "none"] }, { ...timing, pseudoElement: "::after" }),
+          panels[old].animate({ transform: ["none", \`translateX(\${-side}%)\`] }, timing),
+          panels[n].animate({ transform: [\`translateX(\${side}%)\`, "none"] }, timing),
+          stage.animate({ height: [\`\${height}px\`, \`\${height2}px\`] }, timing),
+        ];
+        // 途中でほかの作品を選んだときは、そちらの動きにまかせる
+        moves[2].onfinish = () => { if (now !== old) panels[old].setAttribute("hidden", "until-found"); };
+      };
       const fromHash = () => links.findIndex((a) => a.hash === location.hash);
       links.forEach((a, i) => {
         a.addEventListener("click", (event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();
-          // 別の作品に変えたときだけ、ふわっと出す
-          if (!a.hasAttribute("aria-current")) panels.forEach((p, n) => p.classList.toggle("rise", n === i));
-          open(i);
+          slide(i);
           history.replaceState(null, "", a.hash);
           panels[i].focus({ preventScroll: true });
           // 選ぶ所を画面の上へ送る。詳細を見ながら、続けてほかの作品も選べる
@@ -326,6 +370,7 @@ const SCRIPT = `<script>
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
+      stage.classList.add("on");
       open(Math.max(0, fromHash()));
     })();
   </script>`;
@@ -334,8 +379,18 @@ function renderIndex(site, works, arts) {
   const award = (item) => {
     const work = works.find((w) => w.slug === item.work);
     return `
-          <div><dt>${format(item.result)}</dt><dd>${format(item.event)}<span class="n">（${format(item.scale)}）</span><br>${format(item.role)}${work ? `<br><a class="link" href="works/${work.slug}.html">${plain(work.name)} の詳細を見る</a>` : ""}</dd></div>`;
+          <div><dt class="result">${format(item.result)}</dt><dd>${format(item.event)}<span class="n">（${format(item.scale)}）</span><br>${format(item.role)}${work ? `<br><a class="link" href="works/${work.slug}.html">${plain(work.name)} の詳細を見る</a>` : ""}</dd></div>`;
   };
+  const skill = ({ label, mark, value, note, items }) => `
+          <section class="skill">
+            <h3>${mark ? `<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">${MARKS[mark]}</svg>` : ""}<span>${format(label)}</span></h3>
+            <div>${isText(note) ? `
+              <p class="small">${format(note)}</p>` : ""}${isText(value) ? `
+              <p>${format(value)}</p>` : ""}${list(items).length ? `
+              <dl>${pairs(items)}
+              </dl>` : ""}
+            </div>
+          </section>`;
   const pairs = (items) => rows(items.map(({ label, value }) => [label, value]));
   // 志望職種とメールは、書いたときだけ出す
   const job = isText(site.job) ? ` <span class="n">志望 ${format(site.job)}</span>` : "";
@@ -350,37 +405,45 @@ function renderIndex(site, works, arts) {
     </div>
 
     <section id="works" aria-labelledby="works-h">
-      <h2 class="vh" id="works-h">作品</h2>
+      <h2 class="vh" id="works-h">作品</h2>${works.some((w) => w.scene?.art && w.scene.provisional) ? `
+      <p class="wrap small">絵は仮のものです。</p>` : ""}
       <ul class="wrap pick${works.length > 3 ? " many" : ""}">${works.map((work) => choice(work, arts.get(work.slug))).join("")}
-      </ul>${works.some((w) => w.scene?.art && w.scene.provisional) ? `
-      <p class="wrap small mark">絵は仮のものです。</p>` : ""}
-${works.map(panel).join("\n")}
+      </ul>
+      <div class="stage">${works.map(panel).join("\n")}
+      </div>
     </section>
     ${SCRIPT}
 
-    <div class="wrap about">
-      <section aria-labelledby="about-h">
+    <section class="band" id="about" aria-labelledby="about-h">
+      <div class="wrap">
         <h2 id="about-h">自分について</h2>
         <p>${format(site.about)}</p>
-      </section>
-      <section id="awards" aria-labelledby="awards-h">
+      </div>
+    </section>
+    <section class="band" id="awards" aria-labelledby="awards-h">
+      <div class="wrap">
         <h2 id="awards-h">${format(site.awards.title)}</h2>
-        <dl>${site.awards.items.map(award).join("")}${pairs(site.activities)}
-        </dl>
-      </section>
-      <section id="skills" aria-labelledby="skills-h">
-        <h2 id="skills-h">${format(site.skills.title)}</h2>
         <div>
-          <dl>${pairs(site.skills.groups)}
-          </dl>
-          <p class="small">${format(site.skills.note)}</p>
+          <dl>${site.awards.items.map(award).join("")}
+          </dl>${site.activities.length ? `
+          <dl class="rest">${pairs(site.activities)}
+          </dl>` : ""}
         </div>
-      </section>
-      <section id="contact" aria-labelledby="contact-h">
+      </div>
+    </section>
+    <section class="band" id="skills" aria-labelledby="skills-h">
+      <div class="wrap">
+        <h2 id="skills-h">${format(site.skills.title)}</h2>
+        <div>${site.skills.groups.filter(({ value, items }) => isText(value) || list(items).length).map(skill).join("")}
+        </div>
+      </div>
+    </section>
+    <section class="band" id="contact" aria-labelledby="contact-h">
+      <div class="wrap">
         <h2 id="contact-h">連絡先</h2>
         <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">GitHub</a></p>
-      </section>
-    </div>`;
+      </div>
+    </section>`;
   return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, base: "", body });
 }
 
@@ -411,7 +474,7 @@ function renderWork(site, work, next, record) {
         </div>
       </section>`;
 
-  const body = `    <div class="top${isNight(work)}">
+  const body = `    <div ${face("top", work)}>
       <div class="wrap">
         <a class="link small" href="../index.html#${work.slug}">作品一覧へ戻る</a>
         <h1>${format(work.name)}</h1>

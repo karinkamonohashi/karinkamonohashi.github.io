@@ -21,14 +21,14 @@
   "skills": {
     "title": "技術",
     "groups": [
-      { "label": "自分で書ける", "value": "HTML、|CSS、|Python" },
-      { "label": "授業で学んだ", "value": "Ruby、|C" },
-      { "label": "画面", "value": "JavaScript、|TypeScript、|React、|Next.js、|Tailwind CSS" },
-      { "label": "データと処理", "value": "Supabase、|Cloudflare Workers" },
-      { "label": "公開と管理", "value": "Vercel、|Git、|GitHub" },
-      { "label": "AIツール", "value": "Claude Code" },
-      { "label": "勉強中", "value": "" }
-    ],
-    "note": "「画面」から「公開と管理」までは、|iTLフリマと冒険日誌 Todooo で、|Claude Code（AI）と一緒に|使った技術です。"
+      { "label": "自分で書ける", "mark": "solo", "value": "HTML、|CSS、|Python" },
+      { "label": "授業で学んだ", "mark": "class", "value": "Ruby、|C" },
+      { "label": "Claude Code（AI）と|一緒に使った", "mark": "pair", "note": "iTLフリマと冒険日誌 Todooo で使いました。", "items": [
+        { "label": "画面", "value": "JavaScript、|TypeScript、|React、|Next.js、|Tailwind CSS" },
+        { "label": "データと処理", "value": "Supabase、|Cloudflare Workers" },
+        { "label": "公開と管理", "value": "Vercel、|Git、|GitHub" }
+      ] },
+      { "label": "勉強中", "mark": "class", "value": "" }
+    ]
   }
 }
