@@ -215,6 +215,7 @@ ${MARK}
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
+    <a class="me" href="${escapeHtml(site.github)}">${GITHUB_ICON}${escapeHtml(site.name)}<span class="vh">（GitHub）</span></a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
@@ -397,17 +398,16 @@ function renderIndex(site, works, arts, versions) {
   // 志望職種とメールは、書いたときだけ出す
   const job = isText(site.job) ? `
             <p class="small">志望 ${format(site.job)}</p>` : "";
-  const email = isText(site.email) ? `<a class="link" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>` : "";
+  const email = isText(site.email) ? `
+            <p class="links"><a class="link" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a></p>` : "";
 
   const body = `    <div class="hero">
       <canvas aria-hidden="true"></canvas>
       <div class="wrap">
         <h1>${format(site.title)}</h1>
-        <p class="hint" aria-hidden="true">つかんで、投げて遊べます</p>
         <div class="self">
           <div>${job}
-            <p class="lead">${format(site.headline)}</p>
-            <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">${GITHUB_ICON}GitHub</a></p>
+            <p class="lead">${format(site.headline)}</p>${email}
           </div>
           <p class="lead">${format(site.intro)}</p>
         </div>
