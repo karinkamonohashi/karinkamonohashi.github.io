@@ -147,7 +147,7 @@ export async function validate({ site, works, root }) {
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
 
 /** 一番上の名前の書体。使う字だけを読み込む */
-const titleFont = (title) => `https://fonts.googleapis.com/css2?family=Cabin+Sketch&text=${encodeURIComponent([...new Set(title.replace(/[|\n*]/g, ""))].join(""))}&display=swap`;
+const titleFont = (title) => `https://fonts.googleapis.com/css2?family=Gluten&text=${encodeURIComponent([...new Set(title.replace(/[|\n*]/g, ""))].join(""))}&display=swap`;
 
 /** 作品の面の class と色。明るい画面と暗い画面の2色を渡す */
 const face = ({ scene }) => (scene?.color

@@ -86,7 +86,7 @@ node --test                      # スクリプトのテスト
 
 - `content/` … 文章と設定（ここを直す）
 - `scripts/` … `index.html` を作るスクリプトとテスト
-- `style.css` … 見た目。書体は Google Fonts から読み込む。一番上の名前は Cabin Sketch、ほかは Zen Maru Gothic (どちらも SIL Open Font License)
+- `style.css` … 見た目。書体は Google Fonts から読み込む。一番上の名前は Gluten、ほかは Zen Maru Gothic (どちらも SIL Open Font License)
 - `water.js` … 一番上の水面、文字、太陽と月、カモノハシの動き。動きを減らす設定の端末では止まった絵になる
 - `images/` … 作品の画面 (WebP) と、選ぶ所の絵 (`art/`)
 - `index.html` … 自動で作られるページ
