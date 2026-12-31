@@ -1,7 +1,7 @@
 # karinkamonohashi.github.io
 
 エンジニア職の就職活動で見せる、ポートフォリオサイトです。
-絵で作品を選ぶと、その下に担当・技術・これからが開きます。詳しく読みたい人は、作品ごとのページへ進みます。
+絵で作品を選ぶと、その下に画面と説明が開きます。1ページだけで読み終わる形にしています。
 
 https://karinkamonohashi.github.io/
 
@@ -14,14 +14,14 @@ https://karinkamonohashi.github.io/
 
 ## 作品を足す
 
-1. `content/works/_template.json` をコピーして、`content/works/作品名.json` という名前にする (半角の小文字。ページのURLになる)
+1. `content/works/_template.json` をコピーして、`content/works/作品名.json` という名前にする (半角の小文字。作品を開いたときのURLの `#` の後ろになる)
 2. 画面の画像 (WebP) を `images/` に入れる
 3. コピーしたファイルの文字を書きかえる。`draft` は `false`、`order` はほかの作品と違う数字にする
 4. `node scripts/build.mjs` を実行する。足りない所があると、直す場所が日本語で出る
-5. `index.html` を開いて確かめ、`content/`、`images/`、できたHTMLをまとめてコミットする
+5. `index.html` を開いて確かめ、`content/`、`images/`、`index.html` をまとめてコミットする
 
-消すときは、作品のJSONを消して 4 をもう一度実行します。ページも片づきます。
-HTMLは自動で作られるので、直接は直しません。
+消すときは、作品のJSONを消して 4 をもう一度実行します。
+`index.html` は自動で作られるので、直接は直しません。
 作品は何件でも足せます。パソコンでは、3件までは3列、4件からは4列で並び、入りきらない分は次の段に続きます。
 
 ### 作品のJSONの項目
@@ -30,25 +30,22 @@ HTMLは自動で作られるので、直接は直しません。
 
 | 項目 | 意味 |
 |---|---|
-| `order` | 並び順。「次の作品」もこの順に一周する。最初の作品が、開いた状態で出る |
+| `order` | 並び順。最初の作品が、開いた状態で出る |
 | `draft` | `true` なら下書き。サイトに出ない |
 | `name`、`summary` | 作品の名前と、何のアプリかの1文 |
-| `scene.title` | 使う人の心の声。作った理由が伝わる一言を、「」を付けて書く。選ぶ所の文字と見出しになる (任意。空なら作品の名前を使う) |
+| `scene.title` | 使う人の心の声。作った理由が伝わる一言を、「」を付けて書く。選ぶ所の文字になる (任意。空なら作品の名前を使う) |
 | `scene.art` | 選ぶ所の絵 (任意。空なら `screens` の1枚目を使う) |
 | `scene.provisional` | `true` なら、「絵は仮のものです。」と出る (任意) |
 | `scene.color` | 明るい画面での面の色。`#dce7e6` のような淡い色 (任意) |
 | `scene.dark` | 暗い画面での面の色。`#223030` のような暗い色。`scene.color` と一緒に書く (任意) |
-| `role`、`tech` | 担当、技術 |
-| `future` | これからすること (任意) |
-| `topText`、`topNote` | トップに足す1文と、小さな注意書き (任意) |
-| `screens` | トップに出す画面。横長なら1枚、縦長なら3枚まで。スマホでは2枚目まで出る |
-| `links` | リンク。1つ目はトップにも出る (任意) |
-| `note` | 作品のページに出す注意書き (任意) |
-| `detailScreens` | 作品のページに出す画面と説明 |
-| `team`、`period` | 人数 (任意) と時期 |
-| `repo` | `持ち主/リポジトリ名`。書くと、時期とコミット数をGitHubの記録から入れる (任意) |
-| `origin` | 作ったきっかけ (任意) |
-| `sections`、`more` | 本文と、折りたたみ (折りたたみは任意)。本文の `items` に `image` を足すと、文の下に画像が出る |
+| `period` | 時期 |
+| `result` | 大会などの結果 (任意) |
+| `role` | 担当を短く |
+| `text` | 説明。1段落で200字くらい |
+| `tech` | 技術 |
+| `screens` | 画面。横長なら1枚、縦長なら3枚まで。スマホでは2枚目まで出る |
+| `links` | リンク (任意)。コードを公開している作品は、GitHubも入れる |
+| `note` | 小さな注意書き (任意) |
 
 文章の中では、`|` (折り返してよい場所)、`\n` (改行)、`**文字**` (強調) が使えます。
 
@@ -65,42 +62,31 @@ PNGやWebPの色は、暗い画面でも変わりません。暗い背景でも�
 
 - 何のアプリかを先に書く。「〜できるWebアプリです。」の形にする
 - 「〜しました」「〜を担当しました」と、したことをそのまま書く。広告のような言い回しや、つぶやきは使わない。
-- 見出しは「何をしたか」を短く。読点（、）で区切って強調しない。
 - チームの作品は、自分の担当とチームでしたことを分けて書く
-- トップには、担当・技術・これからだけを書く。入れなかった機能や、決めた理由は書かない
-
-## GitHubの記録を更新する
-
-[GitHub CLI](https://cli.github.com/)（`gh auth login` でログイン済み）が必要です。しなくてもサイトは作れます。
-
-```sh
-node scripts/update-github.mjs   # data/github.json を新しくする
-node scripts/build.mjs           # ページに反映する
-```
+- `text` は、どんな問題があったか、何を作ったか、工夫と理由、今の課題の順に書く
 
 ## 確かめる
 
 ```sh
-node scripts/build.mjs --check   # HTMLが最新か
+node scripts/build.mjs --check   # index.htmlが最新か
 node --test                      # スクリプトのテスト
 ```
 
 ## 名前や経歴を直す
 
-`content/site.json` を直して `node scripts/build.mjs` を実行すると、全ページに入ります。
+`content/site.json` を直して `node scripts/build.mjs` を実行します。
 
-- `name`: ページの左上とタイトルに出る名前
+- `name`: 左上とタイトルに出る名前
 - `job`、`email`: 志望職種とメールアドレス (任意。書かなければ画面に出ない)
 - `skills`: 技術の欄。`mark` は印の種類で、`solo` (自分)、`class` (授業)、`pair` (AIと一緒) から選ぶ。`value` も `items` も空の行は画面に出ない
 
 ## 構成
 
 - `content/` … 文章と設定（ここを直す）
-- `scripts/` … HTMLを作るスクリプト、GitHubの記録を調べるスクリプト、そのテスト
-- `style.css` … 見た目 (全ページ共通)。書体は Google Fonts の Zen Maru Gothic を読み込む
+- `scripts/` … `index.html` を作るスクリプトとテスト
+- `style.css` … 見た目。書体は Google Fonts の Zen Maru Gothic を読み込む
 - `images/` … 作品の画面 (WebP) と、選ぶ所の絵 (`art/`)
-- `data/github.json` … GitHubから調べた記録
-- `index.html`、`works/` … 自動で作られるページ
+- `index.html` … 自動で作られるページ
 
 ## 公開
 
