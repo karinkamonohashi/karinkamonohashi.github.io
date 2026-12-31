@@ -13,7 +13,7 @@
     { "src": "images/ファイル名.webp", "width": 780, "height": 1688, "alt": "画面に何が写っているかの説明" }
   ],
   "links": [
-    { "label": "ログインなしで試す", "url": "https://example.com/" }
+    { "label": "デモ", "url": "https://example.com/" }
   ],
   "note": ""
 }

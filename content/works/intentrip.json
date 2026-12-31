@@ -13,8 +13,8 @@
     { "src": "images/intentrip-home-pc.webp", "width": 1440, "height": 900, "alt": "IntenTripの画面。左に京都の1日の予定、右に回る順番を示した地図がある" }
   ],
   "links": [
-    { "label": "ログインなしで試す", "url": "https://intentrip-29919508404.asia-northeast1.run.app/?example&lang=ja" },
-    { "label": "GitHubでコードを見る", "url": "https://github.com/Devfest-Hackathon-2026/df-2026-t080" }
+    { "label": "デモ", "url": "https://v76nl.github.io/devfest-hackathon-2026/?example&lang=ja" },
+    { "label": "GitHub", "url": "https://github.com/Devfest-Hackathon-2026/df-2026-t080" }
   ],
   "note": "混雑の表示はAIの推定で、実測ではありません。"
 }

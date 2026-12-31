@@ -119,11 +119,12 @@ test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、な
 });
 
 test("作品: 時期、結果、担当、文章、リンクをトップだけで読める", async (t) => {
-  const links = [{ label: "試す", url: "https://example.com/1" }, { label: "コード", url: "https://example.com/2" }];
+  const links = [{ label: "試す", url: "https://example.com/1" }, { label: "コード", url: "https://github.com/o/r" }];
   const { run, read } = await setup(t, { a: { result: "決勝進出", links, note: "見本です。" }, b: {} });
   await run();
   const [, a, b] = (await read("index.html")).split('<section class="work"');
-  assert.match(a, /2026年1月<\/span> <span class="n">決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*example\.com\/2[\s\S]*見本です。/);
+  assert.match(a, /2026年1月<\/span> <span class="n">決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*github\.com\/o\/r"><svg [\s\S]*見本です。/);
+  assert.equal(a.match(/class="link"[^>]*><svg/g).length, 1, "印はGitHubだけ");
   assert.match(b, /2026年1月<\/span> <span class="n">企画/);
   assert.doesNotMatch(b.split("</section>")[0], /class="(links|small)"/);
 });
@@ -132,7 +133,7 @@ test("実績から、作品の場所へ移れる", async (t) => {
   const items = [{ result: "決勝", scale: "9チーム", event: "大会", role: "発表", work: "a" }];
   const { run, read } = await setup(t, { a: {} }, { awards: { title: "実績", items } });
   await run();
-  assert.match(await read("index.html"), /href="#a">作品 を見る/);
+  assert.match(await read("index.html"), /href="#a">作品</);
 });
 
 test("下書きと _ で始まるものは出さない", async (t) => {
