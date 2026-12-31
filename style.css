@@ -62,19 +62,19 @@ main:focus, .work:focus { outline: none; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.75rem; }
 
 /* ヘッダー */
-.head { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1.5rem; padding-block: .75rem; font-size: .8125rem; }
+.head { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; padding-block: .75rem; font-size: 1rem; }
 .head ul { display: flex; flex-wrap: wrap; column-gap: .75rem; }
 .head a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
 .head a:hover { text-decoration: underline; text-underline-offset: .45em; }
 /* 左上のアカウント名 */
 .head .me { letter-spacing: 0; }
-.me svg { flex: none; width: 1.25rem; height: 1.25rem; margin-right: .5rem; fill: currentColor; }
+.me svg { flex: none; width: 1.75rem; height: 1.75rem; margin-right: .6rem; fill: currentColor; }
 
 .menu { display: flex; align-items: center; column-gap: .75rem; }
 /* 明るさの切り替え。押すと変わる先の絵（月か太陽）を出す。スクリプトが動かないときは出さない */
 .theme { display: none; place-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 :root[data-theme] .theme { display: inline-grid; }
-.theme svg { grid-area: 1 / 1; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.theme svg { grid-area: 1 / 1; width: 1.625rem; height: 1.625rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .theme:hover svg { stroke-width: 2; }
 /* 太陽と月は同じ場所に重ねてある。見えないほうは、回して小さくしておく */
 :root[data-theme="light"] .sun { opacity: 0; transform: rotate(-120deg) scale(.3); }
@@ -152,7 +152,7 @@ h3 { font-size: 1.5rem; }
 .work .links { margin-top: .5rem; }
 
 @media (min-width: 68.75rem) {
-  .head { padding-block: 1.5rem .5rem; font-size: .875rem; }
+  .head { padding-block: 1.5rem .5rem; font-size: 1.125rem; }
   .head ul, .menu { column-gap: 1.5rem; }
   .head { align-items: center; }
   .hero .wrap { padding-block: 5.5rem 3.5rem; }
