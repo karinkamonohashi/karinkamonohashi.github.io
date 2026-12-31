@@ -87,7 +87,7 @@ export async function validate({ site, works, root }) {
   };
 
   const siteFile = "content/site.json";
-  need(siteFile, site, ["name", "title", "affiliation", "github", "headline", "intro", "description", "about"]);
+  need(siteFile, site, ["name", "title", "github", "headline", "intro", "description"]);
 
   const seenSlug = new Map();
   const seenOrder = new Map();
@@ -145,6 +145,9 @@ export async function validate({ site, works, root }) {
 // ---- 部品 ----
 
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
+
+/** 一番上の名前の書体。使う字だけを読み込む */
+const titleFont = (title) => `https://fonts.googleapis.com/css2?family=Cabin+Sketch&text=${encodeURIComponent([...new Set(title.replace(/[|\n*]/g, ""))].join(""))}&display=swap`;
 
 /** 作品の面の class と色。明るい画面と暗い画面の2色を渡す */
 const face = ({ scene }) => (scene?.color
@@ -206,6 +209,7 @@ ${MARK}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="${FONT}">
+  <link rel="stylesheet" href="${titleFont(site.title)}">
   <link rel="stylesheet" href="style.css?v=${style}">
 </head>
 <body>
@@ -391,7 +395,8 @@ const SCRIPT = `<script>
 
 function renderIndex(site, works, arts, versions) {
   // 志望職種とメールは、書いたときだけ出す
-  const job = isText(site.job) ? ` <span class="n">志望 ${format(site.job)}</span>` : "";
+  const job = isText(site.job) ? `
+            <p class="small">志望 ${format(site.job)}</p>` : "";
   const email = isText(site.email) ? `<a class="link" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>` : "";
 
   const body = `    <div class="hero">
@@ -400,15 +405,11 @@ function renderIndex(site, works, arts, versions) {
         <h1>${format(site.title)}</h1>
         <p class="hint" aria-hidden="true">つかんで、投げて遊べます</p>
         <div class="self">
-          <div>
-            <p class="small"><span class="n">${format(site.affiliation)}</span>${job}</p>
+          <div>${job}
             <p class="lead">${format(site.headline)}</p>
             <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">${GITHUB_ICON}GitHub</a></p>
           </div>
-          <div>
-            <p>${format(site.intro)}</p>
-            <p>${format(site.about)}</p>
-          </div>
+          <p class="lead">${format(site.intro)}</p>
         </div>
       </div>
     </div>
@@ -423,7 +424,7 @@ function renderIndex(site, works, arts, versions) {
       </div>
     </section>
     ${SCRIPT}`;
-  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, style: versions.style, body });
+  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.name}のポートフォリオ。${site.description}`, style: versions.style, body });
 }
 
 // ---- 実行 ----

@@ -1,4 +1,4 @@
-// 一番上の、水に浮かぶ名前。HTMLの h1 の文字を、1字ずつ線で描く。
+// 一番上の、水に浮かぶ名前。HTMLの h1 の文字を、1字ずつ描く。
 // 文字は、重さと浮く力だけで動く。空中では落ち、水の中では沈んだ分だけ押し上げられる。
 // つかんで投げられる。だれもさわらないと、水が静まって、描くのも止まる。
 // 動かないときは、h1 の文字がそのまま見える。
@@ -28,24 +28,24 @@
   const mix = (a, b, p) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], p)) : `rgb(${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * p))})`);
   const colors = () => Object.fromEntries(Object.keys(LIGHT).map((key) => [key, mix(LIGHT[key], DARK[key], sky.night)]));
 
-  // ---- 文字の形。小文字の高さを100とした線で、左下が (0, 0) ----
-  const STROKE = 10.5;
-  const GAP = 33;
-  const WIDTH = { k: 64, a: 94, m: 148, o: 98, n: 80, h: 80, s: 62, i: 4 };
-  const arch = (q, x, w) => { q.moveTo(x, -56); q.bezierCurveTo(x, -113, x + w, -113, x + w, -56); q.lineTo(x + w, 0); };
-  const line = (q, ...points) => points.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
-  const SHAPE = {
-    k(q) { line(q, [0, -186], [0, 0]); line(q, [58, -96], [2, -38]); line(q, [20, -56], [62, 0]); },
-    a(q) { q.moveTo(94, -48); q.arc(47, -48, 47, 0, TAU); line(q, [94, -97], [94, 0]); },
-    m(q) { line(q, [0, -97], [0, 0]); arch(q, 0, 74); arch(q, 74, 74); },
-    n(q) { line(q, [0, -97], [0, 0]); arch(q, 0, 80); },
-    h(q) { line(q, [0, -186], [0, 0]); arch(q, 0, 80); },
-    o(q) { q.arc(49, -48, 49, 0, TAU); },
-    s(q) { q.moveTo(57, -79); q.bezierCurveTo(50, -105, 7, -105, 7, -73); q.bezierCurveTo(7, -42, 60, -60, 60, -26); q.bezierCurveTo(60, 5, 10, 5, 2, -22); },
-    i(q) { line(q, [2, -95], [2, 0]); line(q, [2, -134], [2.01, -134]); },
-  };
+  // ---- 文字。書体は Cabin Sketch。小文字の高さを100とした大きさにそろえ、左下を (0, 0) に置く ----
+  const FACE = '"Cabin Sketch", sans-serif';
+  const EDGE = 5; // 文字のまわりの余白
+  const GAP = 14;
   const WORD = [...title.textContent.trim()];
-  if (!g || !WORD.every((ch) => SHAPE[ch])) return; // 描けない字があるときは、HTMLの文字のまま見せる
+  if (!g || !WORD.length) return;
+  let font;
+  let glyphs; // 字ごとの幅 w、高さ top、左のはみ出し left
+  let ready = false; // 書体が届くまでは、文字を描かない
+  const measure = () => {
+    g.font = `200px ${FACE}`;
+    font = `${200 * 100 / g.measureText("o").actualBoundingBoxAscent}px ${FACE}`;
+    g.font = font;
+    glyphs = Object.fromEntries(WORD.map((ch) => {
+      const m = g.measureText(ch);
+      return [ch, { left: m.actualBoundingBoxLeft, top: m.actualBoundingBoxAscent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight }];
+    }));
+  };
 
   const paint = (q, l, c) => {
     q.save();
@@ -53,21 +53,9 @@
     q.scale(l.u, l.u);
     q.translate(0, -48);
     q.rotate(l.a);
-    q.translate(-l.w / 2, 48);
-    q.lineCap = q.lineJoin = "round";
-    q.strokeStyle = c.line;
-    q.lineWidth = l.ring ? STROKE + 6.5 : STROKE;
-    q.beginPath();
-    SHAPE[l.ch](q);
-    q.stroke();
-    if (l.ring) { // 最初の o は浮き輪
-      q.strokeStyle = c.must;
-      q.lineWidth = STROKE + 3.5;
-      q.stroke();
-      q.strokeStyle = c.fur;
-      q.lineCap = "butt";
-      for (let k = 0; k < 4; k += 1) { q.beginPath(); q.arc(49, -48, 49, k * TAU / 4 + .55, k * TAU / 4 + .95); q.stroke(); }
-    }
+    q.font = font;
+    q.fillStyle = l.ring ? c.must : c.line; // 最初の o だけ、からし色
+    q.fillText(l.ch, l.left - l.w / 2, 48);
     q.restore();
   };
 
@@ -94,7 +82,7 @@
     drops = [];
     hold = null;
     (one ? [WORD] : [WORD.slice(0, 6), WORD.slice(6)]).forEach((word, row) => {
-      const total = word.reduce((sum, ch) => sum + WIDTH[ch] + GAP, -GAP);
+      const total = word.reduce((sum, ch) => sum + glyphs[ch].w + GAP, -GAP);
       const tall = one ? .0029 : [.00116, .0021][row];
       const u = Math.min((W - 2 * side) / total, area.height * tall);
       const base = top + area.height * (one ? .58 : [.23, .66][row]);
@@ -104,11 +92,11 @@
       let x = (W - total * u) / 2;
       for (const ch of word) {
         const i = letters.length;
-        const w = WIDTH[ch];
+        const { w, top: tall, left } = glyphs[ch];
         const home = x + w * u / 2;
         const deep = (20 + REST.y[i % 11]) * u; // 静かなとき、水に入っている深さ
         const tilt = REST.a[i % 11] * Math.PI / 180;
-        letters.push({ ch, w, u, pool, home, deep, tilt, ring: i === WORD.indexOf("o"), x: home, y: pool.y + deep, a: tilt, vx: 0, vy: 0, va: 0, wet: true });
+        letters.push({ ch, w, tall, left, u, pool, home, deep, tilt, ring: i === WORD.indexOf("o"), x: home, y: pool.y + deep, a: tilt, vx: 0, vy: 0, va: 0, wet: true });
         x += (w + GAP) * u;
       }
     });
@@ -179,7 +167,7 @@
     letters.forEach((a, i) => letters.slice(i + 1).forEach((b) => {
       if (a.pool !== b.pool || !a.wet || !b.wet || Math.abs(a.y - b.y) > 70 * a.u) return;
       const gap = b.x - a.x;
-      const near = (a.w + b.w) / 2 * a.u + STROKE * a.u - Math.abs(gap);
+      const near = (a.w + b.w) / 2 * a.u + 2 * EDGE * a.u - Math.abs(gap);
       if (near <= 0) return;
       const push = Math.min(.022, near * .001) * (Math.sign(gap) || 1);
       a.vx -= push;
@@ -303,7 +291,7 @@
       if (!row) drawSky(c);
       const mine = letters.filter((l) => l.pool === pool);
       ug.clearRect(0, 0, W, H);
-      for (const l of mine) { paint(g, l, c); paint(ug, l, c); }
+      if (ready) for (const l of mine) { paint(g, l, c); paint(ug, l, c); }
       const edge = () => {
         g.beginPath();
         g.moveTo(-4, pool.y + pool.h[0]);
@@ -374,13 +362,13 @@
     const box = hero.getBoundingClientRect();
     return { x: event.clientX - box.left, y: event.clientY - box.top, vx: 0, vy: 0 };
   };
-  const find = (p, pad) => letters.findLast((l) => {
+  const find = (p, pad) => ready && letters.findLast((l) => {
     const dx = (p.x - l.x) / l.u;
     const dy = (p.y - l.y) / l.u + 48;
     const x = dx * Math.cos(l.a) + dy * Math.sin(l.a);
     const y = dy * Math.cos(l.a) - dx * Math.sin(l.a);
-    const more = STROKE / 2 + pad / l.u;
-    return Math.abs(x) < l.w / 2 + more && y < 48 + more && y > ("kh".includes(l.ch) ? -138 : l.ch === "i" ? -92 : -50) - more;
+    const more = EDGE + pad / l.u;
+    return Math.abs(x) < l.w / 2 + more && y < 48 + more && y > 48 - l.tall - more;
   });
   const onSky = (p) => {
     const q = place();
@@ -442,6 +430,7 @@
   // ---- はじめる ----
   const settle = () => { sky.night = Number(dark()); sky.sun.up = 1 - sky.night; sky.moon.up = sky.night; };
   hero.classList.add("wet");
+  measure();
   layout();
   if (still) settle();
   else {
@@ -451,6 +440,19 @@
   }
   draw();
   wake();
+  // 書体が届いたら、大きさを測り直して文字を出す。2秒たっても届かなければ、ひとまず端末の書体で出す
+  const show = () => {
+    const { x } = animal;
+    measure();
+    layout();
+    animal.x = x;
+    ready = true;
+    idle = 0;
+    draw();
+    wake();
+  };
+  const late = setTimeout(show, 2000);
+  document.fonts.load(`100px ${FACE}`, WORD.join("")).then(() => { clearTimeout(late); show(); }, () => {});
   new ResizeObserver(() => {
     const box = hero.getBoundingClientRect();
     if (Math.abs(box.width - W) < 1 && Math.abs(box.height - H) < 1) return;
