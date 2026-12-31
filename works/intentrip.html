@@ -72,9 +72,9 @@
         <h2>概要</h2>
         <div>
           <dl class="facts">
-          <div><dt>担当</dt><dd>使いやすさの検証、写真を撮るお題25個の作成、プレゼン</dd></div>
+          <div><dt>担当</dt><dd>使いやすさの検証、プレゼン</dd></div>
           <div><dt>チーム</dt><dd>4人</dd></div>
-          <div><dt>技術</dt><dd><span class="n">React、</span><span class="n">Python、</span><span class="n">Gemini、</span><span class="n">Google Cloud</span></dd></div>
+          <div><dt>技術</dt><dd><span class="n">React、</span><span class="n">TypeScript、</span><span class="n">Python、</span><span class="n">Gemini、</span><span class="n">Cloud Run、</span><span class="n">Firebase、</span><span class="n">Googleマップ</span></dd></div>
           <div><dt>時期</dt><dd>2026年11月</dd></div>
           </dl>
           <p class="links"><a class="link" href="https://intentrip-29919508404.asia-northeast1.run.app/?example&amp;lang=ja">ログインなしで試す</a><a class="link" href="https://github.com/Devfest-Hackathon-2026/df-2026-t080">コードを見る</a></p>
@@ -82,17 +82,26 @@
         </div>
       </section>
       <section>
-        <h2>作った理由</h2>
-        <div>
-          <p>旅行先では有名な場所に人が集中し、混雑で疲れてしまうことがあります。一方で、穴場を探すには時間がかかります。日帰りから1泊の旅行をする人に向けて、この問題を減らすアプリを作りました。</p>
-        </div>
-      </section>
-      <section>
         <h2>チームで作ったもの</h2>
         <div>
+          <p>旅行先では有名な場所に人が集中し、混雑で疲れてしまうことがあります。一方で、穴場を探すには時間がかかります。日帰りから3泊4日の旅行をする人に向けて、この問題を減らすアプリを作りました。</p>
           <h3>AIが候補を出し、使う人が選ぶ</h3>
           <p>AIが行き先の候補を注意点つきで提案し、使う人が欠点も見たうえで選びます。時刻の計算はAIに任せず、あらかじめ決めた規則で混雑を避けた予定を組みます。</p>
           <figure class="cutout"><img src="../images/intentrip-tips.webp" width="748" height="512" loading="lazy" alt="「ペンギンの一言」の画面。清水寺は坂道や石段があるので歩きやすい靴がおすすめ、などと書かれ、「Gemini が作成」とある"><figcaption>AIが書いた旅先の注意点</figcaption></figure>
+        </div>
+      </section>
+      <section>
+        <h2>Googleの技術</h2>
+        <div>
+          <p>このハッカソンは、Googleの技術を使うことが条件でした。チームでは、次の4つを使いました。</p>
+          <h3>Gemini</h3>
+          <p>行き先の候補を出す、混み具合を推定する、旅先の注意点を書く、という所に使いました。</p>
+          <h3>Googleマップ</h3>
+          <p>地図の表示と、場所の写真、評価、営業時間の表示に使いました。</p>
+          <h3>Firebase</h3>
+          <p>Googleアカウントでのログインと、旅の保存に使いました。ログインしなくても試せます。</p>
+          <h3>Cloud Run</h3>
+          <p>アプリをインターネットに公開する場所として使いました。</p>
         </div>
       </section>
       <section>
@@ -100,8 +109,6 @@
         <div>
           <h3>スマホの実機での検証</h3>
           <p>利用者の視点で操作し、使いにくい所を洗い出しました。地図のリンクがうまく開かない問題と、写真を選ぶと画面の位置がずれる問題を見つけ、チームで修正しました。</p>
-          <h3>ミッション25個の作成</h3>
-          <p>ミッションは、旅先で写真を撮るためのお題です。寺社や商店街、カフェなど、場所の種類ごとに5つずつ考えました。AIがその場所に合うミッションを作るときの例として使われています。</p>
           <h3>プレゼン</h3>
           <p>チームで作ったアプリを、発表で紹介しました。</p>
         </div>
