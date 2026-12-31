@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// content/ の JSON から、index.html と works/<slug>.html を作る。
+// content/ の JSON から、index.html を作る。
 //
 //   node scripts/build.mjs          作って書き込む
 //   node scripts/build.mjs --check  書き込まず、今のHTMLが最新かだけ調べる(0: 最新 / 1: 古い / 2: エラー)
@@ -9,13 +9,12 @@
 //   \n       必ず改行する場所
 //   **文字** 強調
 
-import { access, mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { access, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// この目印があるHTMLだけを、作品が消えたときに片づける
 const MARK = "<!-- 自動生成: scripts/build.mjs が content/ から作りました。直すときは content/ のほうを直してください。 -->";
 // トップのページ内リンクで使っている名前
 const RESERVED = ["main", "works", "about", "awards", "skills", "contact"];
@@ -120,10 +119,10 @@ export async function validate({ site, works, root }) {
   const seenOrder = new Map();
   for (const work of works) {
     const { file, slug } = work;
-    need(file, work, ["name", "summary", "role", "tech"]);
+    need(file, work, ["name", "summary", "period", "role", "text", "tech"]);
 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
-      errors.push(`${file}: ファイル名は、半角の小文字・数字・ハイフンだけにしてください(ページのURLになります)。`);
+      errors.push(`${file}: ファイル名は、半角の小文字・数字・ハイフンだけにしてください(選んだときのURLになります)。`);
     }
     if (RESERVED.includes(slug)) errors.push(`${file}: 「${slug}」はトップのほかの場所で使っている名前です。違うファイル名にしてください。`);
     const twin = seenSlug.get(slug.toLowerCase());
@@ -134,8 +133,6 @@ export async function validate({ site, works, root }) {
     else if (seenOrder.has(work.order)) {
       errors.push(`${file}: 「order」の ${work.order} が ${seenOrder.get(work.order)} と重なっています。違う数字にしてください。`);
     } else seenOrder.set(work.order, file);
-
-    if (!isText(work.period)) errors.push(`${file}: 「period」に時期を入れてください(例: 2026年11月)。`);
 
     // 選ぶ所の絵。なければ、画面の画像を代わりに使う
     const { art, color, dark } = work.scene ?? {};
@@ -153,9 +150,7 @@ export async function validate({ site, works, root }) {
     if (shots.length < 1 || shots.length > 3) {
       errors.push(`${file}: 「screens」が ${shots.length} 枚です。トップに出す画面を、1枚から3枚入れてください。`);
     }
-    const cutouts = list(work.sections).flatMap((s) => list(s.items)).map((item) => item.image).filter(Boolean);
-    if (!list(work.detailScreens).length) errors.push(`${file}: 「detailScreens」に、画像を1枚以上入れてください。`);
-    for (const image of [...shots, ...list(work.detailScreens), ...cutouts]) {
+    for (const image of shots) {
       if (!isText(image.src)) {
         errors.push(`${file}: 画像の「src」がありません(例: images/sample.webp)。`);
         continue;
@@ -165,14 +160,7 @@ export async function validate({ site, works, root }) {
       if (!(await exists(root, image.src))) errors.push(`${file}: 画像 ${image.src} が見つかりません。ファイルを置くか、「src」を直してください。`);
     }
 
-    // 本文とリンク
-    if (!list(work.sections).length) errors.push(`${file}: 「sections」に、課題などの本文を1つ以上入れてください。`);
-    for (const section of list(work.sections)) {
-      need(file, section, ["sections の title"]);
-      if (!list(section.items).length) errors.push(`${file}: 「${section.title}」の「items」が空です。`);
-      for (const item of list(section.items)) need(file, item, [`「${section.title}」の text`]);
-    }
-    if (work.more) need(file, work.more, ["more.title", "more.text"]);
+    // リンク
     for (const link of list(work.links)) {
       need(file, link, ["links の label"]);
       if (!/^https?:\/\//.test(link.url ?? "")) errors.push(`${file}: リンク「${link.label}」の「url」を https:// から書いてください。`);
@@ -182,32 +170,18 @@ export async function validate({ site, works, root }) {
   return errors;
 }
 
-// ---- GitHubの記録 ----
-
-const formatDate = (date) => {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${y}年${m}月${d}日`;
-};
-
-/** 同じ年なら終わりの年を省く。同じ日なら1つだけ書く */
-export function formatPeriod(first, last) {
-  if (first === last) return formatDate(first);
-  const end = formatDate(last);
-  return `${formatDate(first)}〜${first.slice(0, 4) === last.slice(0, 4) ? end.slice(5) : end}`;
-}
-
 // ---- 部品 ----
 
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
 
 const isWide = (image) => image.width > image.height;
 /** 作品の面の class と色。明るい画面と暗い画面の2色を渡す */
-const face = (name, { scene }) => (scene?.color
-  ? `class="${name} tone" style="--c: light-dark(${scene.color}, ${scene.dark})"`
-  : `class="${name}"`);
+const face = ({ scene }) => (scene?.color
+  ? `class="work tone" style="--c: light-dark(${scene.color}, ${scene.dark})"`
+  : 'class="work"');
 
-const img = ({ src, width, height, alt }, base = "", lazy = false) =>
-  `<img src="${base}${escapeHtml(src)}" width="${Number(width)}" height="${Number(height)}"${lazy ? ' loading="lazy"' : ""} alt="${plain(alt)}">`;
+const img = ({ src, width, height, alt }) =>
+  `<img src="${escapeHtml(src)}" width="${Number(width)}" height="${Number(height)}" alt="${plain(alt)}">`;
 
 const row = ([label, value]) => `
           <div><dt>${format(label)}</dt><dd>${format(value)}</dd></div>`;
@@ -215,7 +189,7 @@ const row = ([label, value]) => `
 /** 値のある行だけを並べる */
 const rows = (entries) => entries.filter(([, value]) => isText(value)).map(row).join("");
 
-/** 最初のリンクと「詳しく見る」には、どの作品のものかを読み上げ用に付ける */
+/** リンクには、どの作品のものかを読み上げ用に付ける */
 const link = (work, href, label) =>
   `<a class="link" href="${escapeHtml(href)}">${format(label)}<span class="vh">（${plain(work.name)}）</span></a>`;
 
@@ -247,8 +221,7 @@ const THEME_BUTTON = `<button class="theme" type="button" aria-label="明るい�
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
       </button>`;
 
-function page({ site, title, description, base, body }) {
-  const home = base ? "../index.html" : "";
+function page({ site, title, description, body }) {
   const meta = { title: escapeHtml(title), description: escapeHtml(description) };
   return `<!doctype html>
 ${MARK}
@@ -261,23 +234,23 @@ ${MARK}
   <meta property="og:title" content="${meta.title}">
   <meta property="og:description" content="${meta.description}">
   ${THEME_SCRIPT}
-  <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="${FONT}">
-  <link rel="stylesheet" href="${base}style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
-    <a class="brand${base ? "" : " big"}" href="${base}index.html">${plain(site.name)}</a>
+    <a class="brand" href="index.html">${plain(site.name)}</a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
-          <li><a href="${home}#works">作品</a></li>
-          <li><a href="${home}#awards">実績</a></li>
-          <li><a href="${home}#skills">技術</a></li>
-          <li><a href="${home}#contact">連絡先</a></li>
+          <li><a href="#works">作品</a></li>
+          <li><a href="#awards">実績</a></li>
+          <li><a href="#skills">技術</a></li>
+          <li><a href="#contact">連絡先</a></li>
         </ul>
       </nav>
       ${THEME_BUTTON}
@@ -298,29 +271,20 @@ ${body}
 const choice = (work, art) => `
         <li><a href="#${work.slug}"><span class="art">${art ?? img({ ...work.screens[0], alt: "" })}</span>${format(work.scene?.title || work.name)}${work.scene?.title ? `<span class="vh">（${plain(work.name)}）</span>` : ""}</a></li>`;
 
-/** 選ぶと開く1件 */
-function panel(work) {
-  const title = work.scene?.title;
-  const [main] = list(work.links);
-  return `
-      <section ${face("work", work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
+/** 選ぶと開く1件。画面、名前、時期と担当、文章の順に並べ、ここだけで読み終わるようにする */
+const panel = (work) => `
+      <section ${face(work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
         <div class="wrap">
-          <div class="lead">
-            <h3 id="${work.slug}-h">${format(work.name)}</h3>${title ? `
-            <p class="voice">${format(title)}</p>` : ""}
-            <p class="sum">${format(work.summary)}</p>${work.topText ? `
-            <p class="sum">${format(work.topText)}</p>` : ""}
-          </div>
           <div class="screens">${work.screens.map((image) => `<div class="shot${isWide(image) ? " wide" : ""}">${img(image)}</div>`).join("")}</div>
-          <div class="text">
-            <p class="links">${main ? link(work, main.url, main.label) : ""}${link(work, `works/${work.slug}.html`, "詳しく見る")}</p>${work.topNote ? `
-            <p class="small">${format(work.topNote)}</p>` : ""}
-            <dl class="facts">${rows([["担当", work.role], ["技術", work.tech]])}${isText(work.future) ? row(["これから", work.future]).replace("<div>", '<div class="next">') : ""}
-            </dl>
-          </div>
+          <h3 id="${work.slug}-h">${format(work.name)}</h3>
+          <p class="sum">${format(work.summary)}</p>
+          <p class="meta">${[work.period, work.result, work.role].filter(isText).map((part) => `<span class="n">${format(part)}</span>`).join(" ")}</p>
+          <p class="story">${format(work.text)}</p>
+          <p class="meta"><span class="n">技術</span> <span>${format(work.tech)}</span></p>${list(work.links).length ? `
+          <p class="links">${work.links.map(({ label, url }) => link(work, url, label)).join("")}</p>` : ""}${isText(work.note) ? `
+          <p class="small">${format(work.note)}</p>` : ""}
         </div>
       </section>`;
-}
 
 // 選んだ作品だけを出す。動かないときは全作品が縦に並び、選ぶとその場所へ移る。
 // until-found にすると、閉じている作品もページ内検索で見つかる
@@ -384,7 +348,7 @@ function renderIndex(site, works, arts) {
   const award = (item) => {
     const work = works.find((w) => w.slug === item.work);
     return `
-          <div><dt class="result">${format(item.result)}</dt><dd>${format(item.event)}<span class="n">（${format(item.scale)}）</span><br>${format(item.role)}${work ? `<br><a class="link" href="works/${work.slug}.html">${plain(work.name)} の詳細を見る</a>` : ""}</dd></div>`;
+          <div><dt class="result">${format(item.result)}</dt><dd>${format(item.event)}<span class="n">（${format(item.scale)}）</span><br>${format(item.role)}${work ? `<br><a class="link" href="#${work.slug}">${plain(work.name)} を見る</a>` : ""}</dd></div>`;
   };
   const skill = ({ label, mark, value, note, items }) => `
           <section class="skill">
@@ -449,67 +413,7 @@ function renderIndex(site, works, arts) {
         <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">GitHub</a></p>
       </div>
     </section>`;
-  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, base: "", body });
-}
-
-// ---- 作品のページ ----
-
-function renderWork(site, work, next, record) {
-  const figure = (image) => `
-          <figure class="shot${isWide(image) ? " wide" : ""}">${img(image, "../")}${image.caption ? `<figcaption>${format(image.caption)}</figcaption>` : ""}</figure>`;
-
-  const facts = [
-    ["担当", work.role],
-   
-    ["チーム", work.team],
-    ["技術", work.tech],
-    ["時期", record ? formatPeriod(record.firstCommit, record.lastCommit) : work.period],
-    ["記録", record ? `${Number(record.commits)}回|（変更を記録したコミットの数）` : ""],
-    ["これから", work.future],
-  ];
-
-  const section = ({ title, items }, i) => `
-      <section>
-        <h2>${format(title)}</h2>
-        <div>${items.map(({ heading, text, image }) => `${heading ? `
-          <h3>${format(heading)}</h3>` : ""}
-          <p>${format(text)}</p>${image ? `
-          <figure class="cutout">${img(image, "../", true)}${image.caption ? `<figcaption>${format(image.caption)}</figcaption>` : ""}</figure>` : ""}`).join("")}${i === 0 && work.origin ? `
-          <p>${format(work.origin)}</p>` : ""}
-        </div>
-      </section>`;
-
-  const body = `    <div ${face("top", work)}>
-      <div class="wrap">
-        <a class="link small" href="../index.html#${work.slug}">作品一覧へ戻る</a>
-        <h1>${format(work.name)}</h1>
-        <p class="sum">${format(work.summary)}</p>
-        <div class="strip">${work.detailScreens.map(figure).join("")}
-        </div>
-      </div>
-    </div>
-
-    <div class="wrap about">
-      <section>
-        <h2>概要</h2>
-        <div>
-          <dl class="facts">${rows(facts)}
-          </dl>${list(work.links).length ? `
-          <p class="links">${work.links.map(({ label, url }) => `<a class="link" href="${escapeHtml(url)}">${format(label)}</a>`).join("")}</p>` : ""}${work.note ? `
-          <p class="small">${format(work.note)}</p>` : ""}
-        </div>
-      </section>${work.sections.map(section).join("")}${work.more ? `
-      <details>
-        <summary>もっと詳しく：${format(work.more.title)}</summary>
-        <p>${format(work.more.text)}</p>
-      </details>` : ""}
-    </div>
-
-    <nav class="wrap links end" aria-label="ほかの作品">${next ? `
-      <a class="link" href="${next.slug}.html">次の作品：${plain(next.name)}</a>` : ""}
-      <a class="link" href="../index.html#${work.slug}">作品一覧へ戻る</a>
-    </nav>`;
-  return page({ site, title: `${work.name.replaceAll("|", "")}｜${site.name}`, description: `${work.name}。${work.summary}`.replace(/[|\n]/g, ""), base: "../", body });
+  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, body });
 }
 
 // ---- 実行 ----
@@ -526,42 +430,21 @@ export async function build({ root = ROOT, check = false, log = console } = {}) 
   const errors = await validate({ site, works: all, root });
   if (errors.length) throw new UserError(`直す所が ${errors.length} 件あります。\n- ${errors.join("\n- ")}`);
 
-  // 記録がなくても作れる。そのときは、時期は JSON の period を使い、コミット数は出さない
-  const saved = await readOptional(path.join(root, "data/github.json"));
-  const records = saved ? (await readJson(root, "data/github.json")).projects ?? {} : {};
-
   const works = all.filter((w) => !w.draft);
   // SVGの絵はページに直接入れて、明るい画面と暗い画面で色を変える。ほかの形式は画像として出す
   const arts = new Map(await Promise.all(works.filter((w) => w.scene?.art).map(async ({ slug, scene: { art } }) =>
     [slug, art.endsWith(".svg")
       ? (await readFile(path.join(root, art), "utf8")).replace(/<!--[\s\S]*?-->|<\?xml[\s\S]*?\?>/g, "").trim().replace("<svg", '<svg aria-hidden="true" focusable="false"')
       : `<img src="${escapeHtml(art)}" alt="">`])));
-  const pages = new Map([["index.html", renderIndex(site, works, arts)]]);
-  works.forEach((work, i) => {
-    const next = works.length > 1 ? works[(i + 1) % works.length] : null;
-    pages.set(`works/${work.slug}.html`, renderWork(site, work, next, work.repo ? records[work.slug] : null));
-  });
+  const html = renderIndex(site, works, arts);
+  const same = await readOptional(path.join(root, "index.html")) === html;
 
-  const changed = [];
-  for (const [file, html] of pages) {
-    if (await readOptional(path.join(root, file)) !== html) changed.push(file);
-  }
-  const removed = [];
-  for (const name of await readdir(path.join(root, "works")).catch(() => [])) {
-    const file = `works/${name}`;
-    if (!name.endsWith(".html") || pages.has(file)) continue;
-    if ((await readFile(path.join(root, file), "utf8")).includes(MARK)) removed.push(file);
-  }
-
-  const summary = [...changed, ...removed.map((file) => `${file}(消す)`)].join(", ");
   if (check) {
-    log.log(summary ? `最新ではありません: ${summary}\nnode scripts/build.mjs を実行してください。` : "最新です");
-    return summary ? 1 : 0;
+    log.log(same ? "最新です" : "index.html が最新ではありません。\nnode scripts/build.mjs を実行してください。");
+    return same ? 0 : 1;
   }
-  await mkdir(path.join(root, "works"), { recursive: true });
-  for (const file of changed) await writeFile(path.join(root, file), pages.get(file));
-  for (const file of removed) await rm(path.join(root, file));
-  log.log(summary ? `書き込みました: ${summary}` : "変更はありません");
+  if (!same) await writeFile(path.join(root, "index.html"), html);
+  log.log(same ? "変更はありません" : "書き込みました: index.html");
   return 0;
 }
 
