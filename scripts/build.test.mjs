@@ -11,8 +11,8 @@ const work = (over = {}) => ({
   screens: [image], role: "企画", period: "2026年1月", text: "本文です。", tech: "HTML", ...over,
 });
 const site = {
-  name: "名前", title: "呼び名", affiliation: "所属", github: "https://example.com",
-  headline: "見出し", intro: "はじめに", description: "説明", about: "自分",
+  name: "名前", title: "呼び名", github: "https://example.com",
+  headline: "見出し", intro: "はじめに", description: "説明",
 };
 
 /** 一時フォルダに content/ を作る。works は { slug: 上書き } */

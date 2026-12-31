@@ -80,13 +80,13 @@ node --test                      # スクリプトのテスト
 
 - `name`: ページのタイトルに出る名前
 - `job`、`email`: 志望職種とメールアドレス (任意。書かなければ画面に出ない)
-- `title`: 一番上の水面に浮かぶ名前。動くのは k、a、m、o、n、h、s、i だけで作った名前。ほかの字が入ると、動かない普通の文字で出る。字を増やすときは `water.js` の `WIDTH` と `SHAPE` に形を足す
+- `title`: 一番上の水面に浮かぶ名前。書体は英字用なので、英字で書く。スマホでは6文字目のあとで2行に分かれる
 
 ## 構成
 
 - `content/` … 文章と設定（ここを直す）
 - `scripts/` … `index.html` を作るスクリプトとテスト
-- `style.css` … 見た目。書体は Google Fonts の Zen Maru Gothic を読み込む
+- `style.css` … 見た目。書体は Google Fonts から読み込む。一番上の名前は Cabin Sketch、ほかは Zen Maru Gothic (どちらも SIL Open Font License)
 - `water.js` … 一番上の水面、文字、太陽と月、カモノハシの動き。動きを減らす設定の端末では止まった絵になる
 - `images/` … 作品の画面 (WebP) と、選ぶ所の絵 (`art/`)
 - `index.html` … 自動で作られるページ
