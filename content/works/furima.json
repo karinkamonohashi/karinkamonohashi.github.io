@@ -14,8 +14,8 @@
     { "src": "images/itl-furima-trade.webp", "width": 780, "height": 1688, "alt": "やりとりの画面。受け渡しの日時と場所をチャットで相談している" }
   ],
   "links": [
-    { "label": "ログインなしで試す", "url": "https://itl-frima-demo.vercel.app/" },
-    { "label": "公開中のアプリを開く", "url": "https://wauwaukyoukasho.vercel.app/" }
+    { "label": "デモ", "url": "https://itl-frima-demo.vercel.app/" },
+    { "label": "アプリ", "url": "https://wauwaukyoukasho.vercel.app/" }
   ],
   "note": "出品と人物は見本です。公開中のアプリの利用には、大学のGoogleアカウントが必要です。コードは公開していません。"
 }
