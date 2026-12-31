@@ -116,8 +116,10 @@ test("作品: 結果、担当、文章、リンクをトップだけで読める
   const { run, read } = await setup(t, { a: { result: "決勝進出", links, note: "見本です。" }, b: {} });
   await run();
   const [, a, b] = (await read("index.html")).split('<section class="work"');
-  assert.match(a, /決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*github\.com\/o\/r"><svg [\s\S]*見本です。/);
+  assert.match(a, /決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*github\.com\/o\/r"[^>]*><svg [\s\S]*見本です。/);
   assert.equal(a.match(/class="link"[^>]*><svg/g).length, 1, "印はGitHubだけ");
+  const outside = (await read("index.html")).match(/<a [^>]*href="https?:[^>]*>/g);
+  assert.ok(outside.length >= 3 && outside.every((tag) => tag.includes('target="_blank" rel="noopener"')), "外のサイトは新しいタブで開く");
   assert.match(b, /企画/);
   assert.doesNotMatch(b.split("</section>")[0], /class="(links|small)"/);
 });
