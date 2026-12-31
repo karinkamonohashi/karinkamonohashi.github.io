@@ -18,14 +18,13 @@
   --moon: light-dark(#fff, #e8dcb4);
 
   --gutter: max(1.25rem, (100vw - 40rem) / 2);
-  --pad: 4rem;
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 /* 作品の面。色（--c）は作品のJSONにある */
 .tone { --bg: var(--c); --sub: light-dark(#4d5563, #c3c8d0); --rule: color-mix(in srgb, var(--ink) 20%, var(--bg)); }
 @media (min-width: 68.75rem) {
-  :root { --gutter: max(6vw, (100vw - 78rem) / 2); --pad: 6rem; }
+  :root { --gutter: max(6vw, (100vw - 78rem) / 2); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,9 +38,9 @@ body {
   overflow-wrap: anywhere;
   line-break: strict;
 }
-h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
 h1, h2, h3 { font-weight: 400; line-height: 1.7; }
-p, dd, h1, h2, h3, .pick a { word-break: auto-phrase; text-wrap: pretty; }
+p, h1, h2, h3, .pick a { word-break: auto-phrase; text-wrap: pretty; }
 ul { list-style: none; }
 img, svg { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
@@ -152,17 +151,6 @@ h3 { font-size: 1.5rem; }
 .sum + .meta { margin-top: .5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
 .story { margin-block: 1.25rem; }
 .work .links { margin-top: .5rem; }
-/* 章。1つずつ面の色を変えて、分け目を見せる */
-.band { background: var(--bg); color: var(--ink); }
-.band .wrap { padding-block: var(--pad); }
-.band h2 { margin-bottom: 1rem; font-size: 1.5rem; }
-.band dl div { padding-block: .4rem; }
-.band dt { color: var(--sub); }
-.band .result { color: var(--ink); }
-/* 線は、まとまりの分け目にだけ引く */
-.band .rest { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-/* 隣り合う面は、明るい画面でも暗い画面でも明るさに差をつける */
-#awards { --bg: light-dark(#e4e8ee, #2b3140); --sub: light-dark(#565e6d, #b8bcc4); --rule: light-dark(#bcc3ce, #5a6170); }
 
 @media (min-width: 68.75rem) {
   .head { padding-block: 1.5rem .5rem; font-size: .875rem; }
@@ -187,14 +175,6 @@ h3 { font-size: 1.5rem; }
   .work h3 { margin-top: 1rem; }
   .story { max-width: 42rem; }
   .sum { font-size: 1.125rem; }
-
-  .band .wrap { display: grid; grid-template-columns: min(22rem, 34%) minmax(0, 42rem); gap: 3.5rem; }
-  .band h2 { margin: 0; font-size: 2rem; line-height: 1.5; letter-spacing: .06em; }
-  .band dl div { display: flex; gap: 1.5rem; }
-  .band dl div:first-child { padding-top: 0; }
-  .band dt { flex: 0 0 8em; }
-  .band .rest div:first-child { padding-top: .4rem; }
-  .band dd { flex: 1; min-width: 0; }
 }
 
 /* 広い画面では、真ん中に大きな1枚、両わきに前後の画面をうっすら見せる */
@@ -240,7 +220,7 @@ h3 { font-size: 1.5rem; }
 /* 印刷: 閉じている作品も出し、背景色が刷られなくても読めるようにする */
 @media print {
   :root { color-scheme: light !important; }
-  .work, #awards { --bg: #fff; --ink: #2a3140; --sub: #5c6475; --rule: #d5d9e0; }
+  .work { --bg: #fff; --ink: #2a3140; --sub: #5c6475; --rule: #d5d9e0; }
   .menu, .skip, .hero canvas, .hero .hint { display: none; }
   .head { position: static; }
   .hero { min-height: 0; background: none; }
@@ -252,6 +232,6 @@ h3 { font-size: 1.5rem; }
   .rail figure { flex-basis: calc(50% - .5rem); }
   .on .turn { display: none; }
   figcaption { min-height: 0; padding: 0; }
-  figure, dl div { break-inside: avoid; }
+  figure { break-inside: avoid; }
   h1, h2, h3 { break-after: avoid; }
 }

@@ -74,7 +74,7 @@ node scripts/build.mjs --check   # index.htmlが最新か
 node --test                      # スクリプトのテスト
 ```
 
-## 名前や経歴を直す
+## 名前や自己紹介を直す
 
 `content/site.json` を直して `node scripts/build.mjs` を実行します。
 
