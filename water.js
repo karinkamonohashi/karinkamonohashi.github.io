@@ -1,6 +1,6 @@
 // 一番上の、水に浮かぶ名前。HTMLの h1 の文字を、1字ずつ描く。
 // 文字は、重さと浮く力だけで動く。空中では落ち、水の中では沈んだ分だけ押し上げられる。
-// つかんで投げられる。だれもさわらないと、水が静まって、描くのも止まる。
+// 文字どうしはぶつかり、重い字ほど動きにくい。つかんで投げられる。だれもさわらないと、水が静まって、描くのも止まる。
 // 動かないときは、h1 の文字がそのまま見える。
 (() => {
   const hero = document.querySelector(".hero");
@@ -18,6 +18,8 @@
   const GRAVITY = 0.4;
   const BUOYANCY = 1.5; // 全部沈んだとき、重さの何倍で押し上げるか
   const DRAG = 0.045; // 水の抵抗
+  const BOUNCE = 0.35; // ぶつかったときの、はね返り
+  const RUB = 0.25; // ぶつかったときの、こすれ
   const CELL = 6; // 水面を計算する間隔
 
   // 色。water の2つ目は style.css の .hero の背景と同じ
@@ -32,18 +34,40 @@
   const FACE = '"Cabin Sketch", sans-serif';
   const EDGE = 5; // 文字のまわりの余白
   const GAP = 14;
+  const DOT = 11; // ぶつかりを調べる丸の半径
   const WORD = [...title.textContent.trim()];
   if (!g || !WORD.length) return;
   let font;
   let glyphs; // 字ごとの幅 w、高さ top、左のはみ出し left
   let ready = false; // 書体が届くまでは、文字を描かない
+  /** 字の形を、小さな丸の集まりに置きかえる。ぶつかったかどうかは、この丸で調べる */
+  const trace = (ch, { left, top, w }) => {
+    const [wide, high] = [Math.ceil(w), Math.ceil(top) + 30];
+    const paper = new OffscreenCanvas(wide, high).getContext("2d", { willReadFrequently: true });
+    paper.font = font;
+    paper.fillText(ch, left, top);
+    const { data } = paper.getImageData(0, 0, wide, high);
+    const cells = new Map();
+    for (let y = 0; y < high; y += 2) {
+      for (let x = 0; x < wide; x += 2) {
+        if (data[(y * wide + x) * 4 + 3] < 128) continue;
+        const key = `${Math.floor(x / w * Math.max(1, Math.round(w / DOT / 2)))},${Math.floor(y / DOT / 2)}`;
+        const cell = cells.get(key) ?? { x: 0, y: 0, n: 0 };
+        cell.x += x; cell.y += y; cell.n += 1;
+        cells.set(key, cell);
+      }
+    }
+    // 真ん中を (0, 0) にする。丸が字の外へはみ出さないように、端では内側へ寄せる
+    return [...cells.values()].filter((c) => c.n > 12).map((c) => ({ x: clamp(c.x / c.n, Math.min(DOT, w / 2), Math.max(w - DOT, w / 2)) - w / 2, y: Math.max(c.y / c.n, DOT) - top + 48 }));
+  };
   const measure = () => {
     g.font = `200px ${FACE}`;
     font = `${200 * 100 / g.measureText("o").actualBoundingBoxAscent}px ${FACE}`;
     g.font = font;
     glyphs = Object.fromEntries(WORD.map((ch) => {
       const m = g.measureText(ch);
-      return [ch, { left: m.actualBoundingBoxLeft, top: m.actualBoundingBoxAscent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight }];
+      const glyph = { left: m.actualBoundingBoxLeft, top: m.actualBoundingBoxAscent, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight };
+      return [ch, { ...glyph, dots: trace(ch, glyph) }];
     }));
   };
 
@@ -64,6 +88,7 @@
   let drops = [];
   let hold = null;
   let mouse = null;
+  const through = new Set(); // 元の場所へ帰るために、すり抜けている組
   let idle = 0; // さわってからのこま数
   let time = 0;
   const REST = { y: [-2, 4, -3, 12, 0, -8, 2, 5, -4, 0, -6], a: [-3, 2, -1, 0, 3, 0, -2, 3, -4, 2, 6] };
@@ -78,6 +103,7 @@
     const one = wide.matches || WORD.length < 7;
     const side = wide.matches ? W * .07 : 26;
     letters = [];
+    through.clear();
     pools = [];
     drops = [];
     hold = null;
@@ -92,11 +118,12 @@
       let x = (W - total * u) / 2;
       for (const ch of word) {
         const i = letters.length;
-        const { w, top: tall, left } = glyphs[ch];
+        const { w, top: tall, left, dots } = glyphs[ch];
         const home = x + w * u / 2;
         const deep = (20 + REST.y[i % 11]) * u; // 静かなとき、水に入っている深さ
         const tilt = REST.a[i % 11] * Math.PI / 180;
-        letters.push({ ch, w, tall, left, u, pool, home, deep, tilt, ring: i === WORD.indexOf("o"), x: home, y: pool.y + deep, a: tilt, vx: 0, vy: 0, va: 0, wet: true });
+        const mass = dots.length * u * u;
+        letters.push({ ch, w, tall, left, dots, mass, turn: mass * (w * w + tall * tall) / 12 * u * u, reach: Math.hypot(w / 2, tall) * u, u, pool, home, deep, tilt, ring: i === WORD.indexOf("o"), x: home, y: pool.y + deep, a: tilt, vx: 0, vy: 0, va: 0, wet: true });
         x += (w + GAP) * u;
       }
     });
@@ -129,8 +156,8 @@
   // ---- 文字の動き ----
   const move = (l) => {
     if (hold?.l === l) {
-      l.vx = (mouse.x - hold.dx - l.x) * .3;
-      l.vy = (mouse.y - hold.dy - l.y) * .3;
+      l.vx = clamp((mouse.x - hold.dx - l.x) * .3, -30, 30);
+      l.vy = clamp((mouse.y - hold.dy - l.y) * .3, -30, 30);
       l.va = (l.va + l.vx * .0007 - l.a * .015) * .92;
     } else {
       const level = surface(l.pool, l.x);
@@ -162,16 +189,72 @@
     if ((l.x < 30 && l.vx < 0) || (l.x > W - 30 && l.vx > 0)) { l.x = clamp(l.x, 30, W - 30); l.vx *= -.4; }
     return Math.max(Math.abs(l.vx) * 2, Math.abs(l.vy), Math.abs(l.va) * 60);
   };
-  /** 水面で重なった文字は、そっと押し合う */
-  const part = () => {
-    letters.forEach((a, i) => letters.slice(i + 1).forEach((b) => {
-      if (a.pool !== b.pool || !a.wet || !b.wet || Math.abs(a.y - b.y) > 70 * a.u) return;
-      const gap = b.x - a.x;
-      const near = (a.w + b.w) / 2 * a.u + 2 * EDGE * a.u - Math.abs(gap);
-      if (near <= 0) return;
-      const push = Math.min(.022, near * .001) * (Math.sign(gap) || 1);
-      a.vx -= push;
-      b.vx += push;
+  /** 2つの字の、重なっている丸を集める。(nx, ny) は a から b への向き */
+  const contacts = (a, b) => {
+    if (Math.hypot(b.x - a.x, b.y - a.y) > a.reach + b.reach) return [];
+    const [p, q] = [a, b].map(({ dots, a: angle, u }) => {
+      const [cos, sin] = [Math.cos(angle) * u, Math.sin(angle) * u];
+      return dots.map((d) => ({ x: d.x * cos - d.y * sin, y: d.x * sin + d.y * cos }));
+    });
+    const [dx, dy, size] = [b.x - a.x, b.y - a.y, 2 * DOT * a.u];
+    const found = [];
+    for (const m of p) {
+      for (const n of q) {
+        const [x, y] = [dx + n.x - m.x, dy + n.y - m.y];
+        const far = Math.hypot(x, y);
+        if (far < size && far > 0) found.push({ m, n, nx: x / far, ny: y / far, deep: size - far });
+      }
+    }
+    return found;
+  };
+  /** ぶつかった字どうしで、勢いをやりとりする。重い字ほど動きにくい。つかんでいる字は押されない */
+  const bounce = (a, b, found) => {
+    const [ia, ib] = [a, b].map((l) => (hold?.l === l ? 0 : 1 / l.mass));
+    const [ja, jb] = [a, b].map((l) => (hold?.l === l ? 0 : 1 / l.turn));
+    const speed = ({ m, n }) => [b.vx - b.va * n.y - a.vx + a.va * m.y, b.vy + b.va * n.x - a.vy - a.va * m.x];
+    const push = ({ m, n }, x, y) => {
+      a.vx -= x * ia; a.vy -= y * ia; a.va -= (m.x * y - m.y * x) * ja;
+      b.vx += x * ib; b.vy += y * ib; b.va += (n.x * y - n.y * x) * jb;
+    };
+    const weight = ({ m, n }, x, y) => ia + ib + (m.x * y - m.y * x) ** 2 * ja + (n.x * y - n.y * x) ** 2 * jb;
+    for (const c of found) {
+      const [x, y] = speed(c);
+      const near = x * c.nx + y * c.ny;
+      c.back = near < -1 ? -near * BOUNCE : 0;
+      c.sum = 0;
+    }
+    for (let k = 0; k < 4; k += 1) {
+      for (const c of found) {
+        let [x, y] = speed(c);
+        const before = c.sum;
+        c.sum = Math.max(0, before + (c.back - x * c.nx - y * c.ny) / weight(c, c.nx, c.ny));
+        push(c, c.nx * (c.sum - before), c.ny * (c.sum - before));
+        // こすれる力
+        [x, y] = speed(c);
+        const rub = clamp(-(y * c.nx - x * c.ny) / weight(c, -c.ny, c.nx), -c.sum * RUB, c.sum * RUB);
+        push(c, -c.ny * rub, c.nx * rub);
+      }
+    }
+    // めり込んだ分を、少しずつ離す
+    const c = found.reduce((most, one) => (one.deep > most.deep ? one : most));
+    const apart = Math.min(4, Math.max(0, c.deep - .5) * .3) / (ia + ib);
+    a.x -= c.nx * apart * ia; a.y -= c.ny * apart * ia;
+    b.x += c.nx * apart * ib; b.y += c.ny * apart * ib;
+    for (const l of [a, b]) if (hold?.l !== l) { l.vx = clamp(l.vx, -18, 18); l.vy = clamp(l.vy, -18, 18); l.va = clamp(l.va, -.15, .15); }
+  };
+  /** 並び順が入れかわった字は、静まってから、すり抜けて元の場所へ帰る。名前が読めるように戻すため */
+  const meet = () => {
+    const slow = (l) => l.wet && Math.hypot(l.vx, l.vy) < 1.5;
+    letters.forEach((a, i) => letters.slice(i + 1).forEach((b, k) => {
+      if (a.pool !== b.pool) return;
+      const pair = i * 100 + k;
+      const found = contacts(a, b);
+      const crossed = b.x < a.x;
+      if (through.has(pair)) {
+        if (!found.length && (!crossed || hold)) through.delete(pair);
+        else if (found.length && !crossed) { a.vx -= .012; b.vx += .012; }
+      } else if (!hold && slow(a) && slow(b) && ((crossed && idle > 90) || (found.length && idle > 480))) through.add(pair);
+      else if (found.length) bounce(a, b, found);
     }));
   };
 
@@ -334,8 +417,8 @@
     idle += 1;
     let busy = turnSky();
     for (const pool of pools) busy = flow(pool) > .012 || busy;
-    part();
-    for (const l of letters) busy = move(l) > .03 || busy;
+    meet();
+    for (const l of letters) busy = move(l) > .03 || Math.abs(l.x - l.home) > 2 || busy;
     for (const d of drops) { d.vy += GRAVITY; d.x += d.vx; d.y += d.vy; }
     drops = drops.filter((d) => d.vy < 0 || d.y < surface(d.pool, d.x));
     return swim() || drops.length > 0 || hold !== null || busy;
