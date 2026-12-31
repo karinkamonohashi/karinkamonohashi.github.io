@@ -1,7 +1,7 @@
 # karinkamonohashi.github.io
 
 エンジニア職の就職活動で見せる、ポートフォリオサイトです。
-絵で作品を選ぶと、その下に画面と説明が開きます。1ページだけで読み終わる形にしています。
+一番上の水面に浮かぶ名前は、文字をつかんで投げられます。その下で絵を選ぶと、作品の画面と説明が開きます。1ページだけで読み終わる形にしています。
 
 https://karinkamonohashi.github.io/
 
@@ -22,7 +22,7 @@ https://karinkamonohashi.github.io/
 
 消すときは、作品のJSONを消して 4 をもう一度実行します。
 `index.html` は自動で作られるので、直接は直しません。
-`style.css` を直したときも、`node scripts/build.mjs` を実行します。
+`style.css` や `water.js` を直したときも、`node scripts/build.mjs` を実行します。
 作品は何件でも足せます。パソコンでは、3件までは3列、4件からは4列で並び、入りきらない分は次の段に続きます。
 
 ### 作品のJSONの項目
@@ -78,15 +78,16 @@ node --test                      # スクリプトのテスト
 
 `content/site.json` を直して `node scripts/build.mjs` を実行します。
 
-- `name`: 左上とタイトルに出る名前
+- `name`: ページのタイトルに出る名前
 - `job`、`email`: 志望職種とメールアドレス (任意。書かなければ画面に出ない)
-- `skills`: 技術の欄。`mark` は印の種類で、`solo` (自分)、`class` (授業)、`pair` (AIと一緒) から選ぶ。`value` も `items` も空の行は画面に出ない
+- `title`: 一番上の水面に浮かぶ名前。動くのは k、a、m、o、n、h、s、i だけで作った名前。ほかの字が入ると、動かない普通の文字で出る。字を増やすときは `water.js` の `WIDTH` と `SHAPE` に形を足す
 
 ## 構成
 
 - `content/` … 文章と設定（ここを直す）
 - `scripts/` … `index.html` を作るスクリプトとテスト
 - `style.css` … 見た目。書体は Google Fonts の Zen Maru Gothic を読み込む
+- `water.js` … 一番上の水面、文字、太陽と月、カモノハシの動き。動きを減らす設定の端末では止まった絵になる
 - `images/` … 作品の画面 (WebP) と、選ぶ所の絵 (`art/`)
 - `index.html` … 自動で作られるページ
 

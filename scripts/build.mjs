@@ -18,14 +18,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 const MARK = "<!-- 自動生成: scripts/build.mjs が content/ から作りました。直すときは content/ のほうを直してください。 -->";
 // トップのページ内リンクで使っている名前
-const RESERVED = ["main", "works", "about", "awards", "skills", "contact"];
-
-// 技術の印。だれと書いたかを丸で表す: 自分（塗った丸）、授業（線の丸）、AIと一緒（重なる2つの丸）
-const MARKS = {
-  solo: '<circle class="k" cx="12" cy="8" r="5"/>',
-  class: '<circle cx="12" cy="8" r="5"/>',
-  pair: '<circle cx="8" cy="8" r="5"/><circle cx="16" cy="8" r="5"/>',
-};
+const RESERVED = ["main", "works", "awards"];
 
 /** 利用者にそのまま見せてよいエラー */
 export class UserError extends Error {}
@@ -94,10 +87,9 @@ export async function validate({ site, works, root }) {
   };
 
   const siteFile = "content/site.json";
-  need(siteFile, site, ["name", "affiliation", "github", "headline", "intro", "description", "about"]);
+  need(siteFile, site, ["name", "title", "affiliation", "github", "headline", "intro", "description", "about"]);
   need(siteFile, site.awards, ["awards.title"]);
-  need(siteFile, site.skills, ["skills.title"]);
-  for (const key of ["awards.items", "activities", "skills.groups"]) {
+  for (const key of ["awards.items", "activities"]) {
     const value = key.split(".").reduce((object, part) => object?.[part], site);
     if (!Array.isArray(value)) errors.push(`${siteFile}: 「${key}」がありません。[ ] で囲んだ一覧を入れてください。`);
   }
@@ -108,13 +100,6 @@ export async function validate({ site, works, root }) {
     }
   }
   for (const row of list(site.activities)) need(siteFile, row, ["label", "value"]);
-
-  // 技術の value は空でもよい(その行は画面に出ない)
-  for (const row of list(site.skills?.groups)) {
-    need(siteFile, row, ["label"]);
-    if (row.mark && !MARKS[row.mark]) errors.push(`${siteFile}: 技術の mark「${row.mark}」は使えません。${Object.keys(MARKS).join("、")} のどれかにしてください。`);
-    for (const item of list(row.items)) need(siteFile, item, ["label", "value"]);
-  }
 
   const seenSlug = new Map();
   const seenOrder = new Map();
@@ -244,14 +229,11 @@ ${MARK}
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
-    <a class="brand" href="index.html">${plain(site.name)}</a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
           <li><a href="#works">作品</a></li>
           <li><a href="#awards">実績</a></li>
-          <li><a href="#skills">技術</a></li>
-          <li><a href="#contact">連絡先</a></li>
         </ul>
       </nav>
       ${THEME_BUTTON}
@@ -426,34 +408,36 @@ const SCRIPT = `<script>
     })();
   </script>`;
 
-function renderIndex(site, works, arts, style) {
+function renderIndex(site, works, arts, versions) {
   const award = (item) => {
     const work = works.find((w) => w.slug === item.work);
     return `
           <div><dt class="result">${format(item.result)}</dt><dd>${format(item.event)}<span class="n">（${format(item.scale)}）</span><br>${format(item.role)}${work ? `<br><a class="link" href="#${work.slug}">${plain(work.name)}</a>` : ""}</dd></div>`;
   };
-  const skill = ({ label, mark, value, note, items }) => `
-          <section class="skill">
-            <h3>${mark ? `<svg viewBox="0 0 24 16" aria-hidden="true" focusable="false">${MARKS[mark]}</svg>` : ""}<span>${format(label)}</span></h3>
-            <div>${isText(note) ? `
-              <p class="small">${format(note)}</p>` : ""}${isText(value) ? `
-              <p>${format(value)}</p>` : ""}${list(items).length ? `
-              <dl>${pairs(items)}
-              </dl>` : ""}
-            </div>
-          </section>`;
   const pairs = (items) => rows(items.map(({ label, value }) => [label, value]));
   // 志望職種とメールは、書いたときだけ出す
   const job = isText(site.job) ? ` <span class="n">志望 ${format(site.job)}</span>` : "";
-  const email = isText(site.email)
-    ? `<a class="link" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>`
-    : "";
+  const email = isText(site.email) ? `<a class="link" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>` : "";
 
-  const body = `    <div class="wrap hero">
-      <p class="small"><span class="n">${format(site.affiliation)}</span>${job}</p>
-      <h1>${format(site.headline)}</h1>
-      <p class="intro">${format(site.intro)}</p>
+  const body = `    <div class="hero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1>${format(site.title)}</h1>
+        <p class="hint" aria-hidden="true">つかんで、投げて遊べます</p>
+        <div class="self">
+          <div>
+            <p class="small"><span class="n">${format(site.affiliation)}</span>${job}</p>
+            <p class="lead">${format(site.headline)}</p>
+            <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">${GITHUB_ICON}GitHub</a></p>
+          </div>
+          <div>
+            <p>${format(site.intro)}</p>
+            <p>${format(site.about)}</p>
+          </div>
+        </div>
+      </div>
     </div>
+    <script src="water.js?v=${versions.water}"></script>
 
     <section id="works" aria-labelledby="works-h">
       <h2 class="vh" id="works-h">作品</h2>${works.some((w) => w.scene?.art && w.scene.provisional) ? `
@@ -465,12 +449,6 @@ function renderIndex(site, works, arts, style) {
     </section>
     ${SCRIPT}
 
-    <section class="band" id="about" aria-labelledby="about-h">
-      <div class="wrap">
-        <h2 id="about-h">自分について</h2>
-        <p>${format(site.about)}</p>
-      </div>
-    </section>
     <section class="band" id="awards" aria-labelledby="awards-h">
       <div class="wrap">
         <h2 id="awards-h">${format(site.awards.title)}</h2>
@@ -481,21 +459,8 @@ function renderIndex(site, works, arts, style) {
           </dl>` : ""}
         </div>
       </div>
-    </section>
-    <section class="band" id="skills" aria-labelledby="skills-h">
-      <div class="wrap">
-        <h2 id="skills-h">${format(site.skills.title)}</h2>
-        <div>${site.skills.groups.filter(({ value, items }) => isText(value) || list(items).length).map(skill).join("")}
-        </div>
-      </div>
-    </section>
-    <section class="band" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <h2 id="contact-h">連絡先</h2>
-        <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">GitHub</a></p>
-      </div>
     </section>`;
-  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, style, body });
+  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, style: versions.style, body });
 }
 
 // ---- 実行 ----
@@ -518,9 +483,9 @@ export async function build({ root = ROOT, check = false, log = console } = {}) 
     [slug, art.endsWith(".svg")
       ? (await readFile(path.join(root, art), "utf8")).replace(/<!--[\s\S]*?-->|<\?xml[\s\S]*?\?>/g, "").trim().replace("<svg", '<svg aria-hidden="true" focusable="false"')
       : `<img src="${escapeHtml(art)}" alt="">`])));
-  // 見た目が変わるとURLも変わる。ブラウザが覚えている古い style.css と、新しいページが混ざらない
-  const style = createHash("sha256").update(await readOptional(path.join(root, "style.css")) ?? "").digest("hex").slice(0, 8);
-  const html = renderIndex(site, works, arts, style);
+  // 中身が変わるとURLも変わる。ブラウザが覚えている古いファイルと、新しいページが混ざらない
+  const version = async (file) => createHash("sha256").update(await readOptional(path.join(root, file)) ?? "").digest("hex").slice(0, 8);
+  const html = renderIndex(site, works, arts, { style: await version("style.css"), water: await version("water.js") });
   const same = await readOptional(path.join(root, "index.html")) === html;
 
   if (check) {
