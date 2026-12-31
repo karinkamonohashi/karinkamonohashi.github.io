@@ -10,7 +10,10 @@
   "text": "旅行先では有名な場所に人が集中し、混雑で疲れてしまうことがあります。この問題を減らすアプリを、4人のチームで DevFest GDGoC Japan Hackathon 2026 に向けて作りました。AIが行き先の候補を注意点つきで出し、使う人が欠点も見たうえで選びます。Googleの技術を使うことが条件だったので、Gemini、Googleマップ、Firebase、Cloud Runを使いました。私はスマホの実機で検証し、地図のリンクがうまく開かない問題と、写真を選ぶと画面の位置がずれる問題を見つけ、チームで修正しました。発表ではプレゼンを担当しました。",
   "tech": "React、|TypeScript、|Python、|Gemini、|Cloud Run、|Firebase、|Googleマップ",
   "screens": [
-    { "src": "images/intentrip-home-pc.webp", "width": 1440, "height": 900, "alt": "IntenTripの画面。左に京都の1日の予定、右に回る順番を示した地図がある" }
+    { "src": "images/intentrip-home-pc.webp", "width": 1440, "height": 900, "caption": "1日の予定", "alt": "京都の1日の予定と、回る順番の地図。混雑する時間の滞在が、よくある回り方より短くなると出ている" },
+    { "src": "images/intentrip-choose-pc.webp", "width": 1440, "height": 900, "caption": "行き先を選ぶ", "alt": "行き先を選ぶ画面。清水寺や花見小路通などの候補が、写真と特徴つきで並ぶ" },
+    { "src": "images/intentrip-crowd-pc.webp", "width": 1440, "height": 900, "caption": "混み具合", "alt": "清水寺の画面。写真、特徴と注意点、時間ごとの混み具合のグラフがある" },
+    { "src": "images/intentrip-bus-pc.webp", "width": 1440, "height": 900, "caption": "バスの便", "alt": "京都駅から清水寺までのバスの画面。出発時刻と乗り場、地図の経路が出ている" }
   ],
   "links": [
     { "label": "デモ", "url": "https://v76nl.github.io/devfest-hackathon-2026/?example&lang=ja" },

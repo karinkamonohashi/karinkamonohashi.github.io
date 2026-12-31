@@ -129,6 +129,15 @@ test("作品: 時期、結果、担当、文章、リンクをトップだけで
   assert.doesNotMatch(b.split("</section>")[0], /class="(links|small)"/);
 });
 
+test("画面: 2枚以上なら ＜ ＞ が出て、1枚なら出ない", async (t) => {
+  const { run, read } = await setup(t, { a: { screens: [{ ...image, caption: "予定" }, image] }, b: {} });
+  await run();
+  const [, a, b] = (await read("index.html")).split('<section class="work"');
+  assert.match(a, /<figcaption>予定<\/figcaption>[\s\S]*aria-label="前の画面"[\s\S]*1 \/ 2[\s\S]*aria-label="次の画面"/);
+  assert.equal(a.match(/loading="lazy"/g).length, 1, "見えていない画面は、あとで読み込む");
+  assert.doesNotMatch(b.split("</section>")[0], /class="turn"/);
+});
+
 test("実績から、作品の場所へ移れる", async (t) => {
   const items = [{ result: "決勝", scale: "9チーム", event: "大会", role: "発表", work: "a" }];
   const { run, read } = await setup(t, { a: {} }, { awards: { title: "実績", items } });
@@ -147,10 +156,9 @@ test("間違いは、ファイル名と直し方を書いたエラーで止め�
     [{ a: { summary: "" } }, /content\/works\/a\.json: 「summary」が/],
     [{ a: { role: "" } }, /「role」が/],
     [{ a: { text: "" } }, /「text」が/],
-    [{ a: { screens: [] } }, /「screens」が 0 枚です/],
+    [{ a: { screens: [] } }, /「screens」に、画面の画像を1枚以上/],
     [{ a: { scene: { title: "場面", color: "red", dark: "#112233" } } }, /「scene\.color」の「red」は使えません/],
     [{ a: { scene: { title: "場面", color: "#ddeeff" } } }, /「scene\.dark」の「」は使えません/],
-    [{ a: { screens: [image, image, image, image] } }, /「screens」が 4 枚です/],
     [{ a: { scene: { title: "場面", art: "images/none.svg" } } }, /絵 images\/none\.svg が見つかりません/],
     [{ works: {} }, /「works」はトップのほかの場所/],
     [{ a: { screens: [{ ...image, src: "images/none.webp" }] } }, /画像 images\/none\.webp が見つかりません/],

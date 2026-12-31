@@ -216,11 +216,19 @@
       <div class="stage">
       <section class="work tone" style="--c: light-dark(#efebdf, #2f2c25)" id="furima" tabindex="-1" aria-labelledby="furima-h">
         <div class="wrap">
-          <div class="screens"><div class="shot"><img src="images/itl-furima-home.webp" width="780" height="1688" alt="iTLフリマの画面。授業名で探せる検索欄の下に、教科書が並ぶ"></div><div class="shot"><img src="images/itl-furima-listing.webp" width="780" height="1688" alt="出品の画面。「情報システム論」の教科書の表紙と、1,200円の値段"></div><div class="shot"><img src="images/itl-furima-trade.webp" width="780" height="1688" alt="やりとりの画面。受け渡しの日時と場所をチャットで相談している"></div></div>
+          <div class="slides">
+            <div class="rail" tabindex="0" role="group" aria-label="iTLフリマの画面">
+              <figure><img src="images/itl-furima-home-pc.webp" width="1440" height="900" alt="ホーム画面。授業名の検索欄の下に、探している教科書と、出品された教科書が並ぶ"><figcaption>さがす</figcaption></figure>
+              <figure><img src="images/itl-furima-listing-pc.webp" width="1440" height="900" loading="lazy" alt="教科書の画面。表紙の写真、1,200円の値段、「欲しい！」のボタン、授業名や状態"><figcaption>教科書の情報</figcaption></figure>
+              <figure><img src="images/itl-furima-trade-pc.webp" width="1440" height="900" loading="lazy" alt="チャットの画面。待ち合わせの場所を、1階の地図のピンで送っている"><figcaption>やりとり</figcaption></figure>
+              <figure><img src="images/itl-furima-sell-pc.webp" width="1440" height="900" loading="lazy" alt="出品の画面。写真を選び、授業名と教科書名を入れる欄がある"><figcaption>出品</figcaption></figure>
+            </div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+          </div>
           <h3 id="furima-h">iTLフリマ</h3>
           <p class="sum"><span class="n">教科書を授業名から探せる</span><span class="n">フリマアプリです。</span></p>
           <p class="meta"><span class="n">2026年11〜12月</span> <span class="n">企画、仕様の決定、動作確認</span></p>
-          <p class="story">大学の教科書は授業ごとに決まっていますが、一般のフリマアプリでは授業名から探せず、送料もかかります。そこで、同じ学部の学生どうしが学内で手渡しできるアプリを作りました。お礼は、無料で本を受け取った人だけが、送るか選べます。同じ学部の学生からお金を取るのは気まずいと思ったためです。待ち合わせの地図には、机や席まで描いてある「iTL 1F Map」を、作者の許可をもらって使っています。これから、教科書以外の物も出品できるようにします。</p>
+          <p class="story">大学の教科書は授業ごとに決まっていますが、一般のフリマアプリでは授業名から探せず、送料もかかります。そこで、同じ学部の学生どうしが学内で手渡しできるアプリを作りました。お礼は、無料で本を受け取った人だけが、送るか選べます。同じ学部の学生からお金を取るのは気まずいと思ったためです。待ち合わせの地図には、机や席まで描いてある「iTL 1F Map」を、作者の許可をもらって使っています。教科書以外の物も出品できます。</p>
           <p class="meta"><span class="n">技術</span> <span><span class="n">Next.js、</span><span class="n">TypeScript、</span><span class="n">Supabase</span></span></p>
           <p class="links"><a class="link" href="https://itl-frima-demo.vercel.app/">デモ<span class="vh">（iTLフリマ）</span></a><a class="link" href="https://wauwaukyoukasho.vercel.app/">アプリ<span class="vh">（iTLフリマ）</span></a></p>
           <p class="small">出品と人物は見本です。公開中のアプリの利用には、大学のGoogleアカウントが必要です。コードは公開していません。</p>
@@ -229,20 +237,36 @@
 
       <section class="work tone" style="--c: light-dark(#dce7e6, #223030)" id="todooo" tabindex="-1" aria-labelledby="todooo-h">
         <div class="wrap">
-          <div class="screens"><div class="shot wide"><img src="images/todooo-home-pc.webp" width="1440" height="900" alt="冒険日誌 Todooo の画面。左に「皿洗い」などの今日やること、右に相棒が暮らすドット絵の島"></div></div>
+          <div class="slides">
+            <div class="rail" tabindex="0" role="group" aria-label="冒険日誌 Todoooの画面">
+              <figure><img src="images/todooo-home-pc.webp" width="1440" height="900" alt="ホーム画面。左に「皿洗い」などの今日やること、中央に相棒が暮らすドット絵の島"><figcaption>島</figcaption></figure>
+              <figure><img src="images/todooo-board-pc.webp" width="1440" height="900" loading="lazy" alt="やることを紙にして貼る掲示板。「皿洗い」と「今日の授業のレポートを終わらせる」の2枚がある"><figcaption>クエスト</figcaption></figure>
+              <figure><img src="images/todooo-journal-pc.webp" width="1440" height="900" loading="lazy" alt="日誌の画面。左に12月のカレンダー、右に分野ごとの記録がある"><figcaption>冒険日誌</figcaption></figure>
+              <figure><img src="images/todooo-shop-pc.webp" width="1440" height="900" loading="lazy" alt="ショップの画面。「ケーキを買う」「ゲーム1時間」など、自分で決めたごほうびが並ぶ"><figcaption>ショップ</figcaption></figure>
+            </div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+          </div>
           <h3 id="todooo-h">冒険日誌 Todooo</h3>
           <p class="sum"><span class="n">できなかった日も責めない</span><span class="n">Todoアプリです。</span></p>
           <p class="meta"><span class="n">2026年11〜12月</span> <span class="n">企画、仕様の決定、動作確認</span></p>
           <p class="story">Todoアプリを開くと、できなかったことが先に目に入り、追われる気持ちになりがちです。そこで、疲れている日にも開けるように、「数字は減らない」「連続記録は作らない」などのルールを決めて作りました。Todoには個人的な内容を書くこともあるので、AIは、入力した内容が学習に使われないCloudflareのWorkers AIを選びました。相棒としての会話の精度がまだ低いことが課題で、試行錯誤しています。</p>
           <p class="meta"><span class="n">技術</span> <span><span class="n">HTML、</span><span class="n">CSS、</span><span class="n">JavaScript、</span><span class="n">Cloudflare</span></span></p>
           <p class="links"><a class="link" href="https://todooo.sakaida0226.workers.dev/">デモ<span class="vh">（冒険日誌 Todooo）</span></a></p>
-          <p class="small">画面のドット絵は外部の素材（Tiny Swords）です。コードは公開していません。</p>
+          <p class="small">記録は見本です。画面のドット絵は外部の素材（Tiny Swords）です。コードは公開していません。</p>
         </div>
       </section>
 
       <section class="work tone" style="--c: light-dark(#e3e8ec, #252d33)" id="intentrip" tabindex="-1" aria-labelledby="intentrip-h">
         <div class="wrap">
-          <div class="screens"><div class="shot wide"><img src="images/intentrip-home-pc.webp" width="1440" height="900" alt="IntenTripの画面。左に京都の1日の予定、右に回る順番を示した地図がある"></div></div>
+          <div class="slides">
+            <div class="rail" tabindex="0" role="group" aria-label="IntenTripの画面">
+              <figure><img src="images/intentrip-home-pc.webp" width="1440" height="900" alt="京都の1日の予定と、回る順番の地図。混雑する時間の滞在が、よくある回り方より短くなると出ている"><figcaption>1日の予定</figcaption></figure>
+              <figure><img src="images/intentrip-choose-pc.webp" width="1440" height="900" loading="lazy" alt="行き先を選ぶ画面。清水寺や花見小路通などの候補が、写真と特徴つきで並ぶ"><figcaption>行き先を選ぶ</figcaption></figure>
+              <figure><img src="images/intentrip-crowd-pc.webp" width="1440" height="900" loading="lazy" alt="清水寺の画面。写真、特徴と注意点、時間ごとの混み具合のグラフがある"><figcaption>混み具合</figcaption></figure>
+              <figure><img src="images/intentrip-bus-pc.webp" width="1440" height="900" loading="lazy" alt="京都駅から清水寺までのバスの画面。出発時刻と乗り場、地図の経路が出ている"><figcaption>バスの便</figcaption></figure>
+            </div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+          </div>
           <h3 id="intentrip-h">IntenTrip</h3>
           <p class="sum"><span class="n">混雑を避けた旅行プランを</span><span class="n">作るWebアプリです。</span></p>
           <p class="meta"><span class="n">2026年11月</span> <span class="n">ハッカソン決勝進出</span> <span class="n">4人チームで検証とプレゼンを担当</span></p>
@@ -305,6 +329,39 @@
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
+      // 画面を ＜ ＞ で横に送る。端まで来たら、その向きのボタンは効かない
+      document.querySelectorAll(".turn").forEach((turn) => {
+        const rail = turn.previousElementSibling;
+        const last = rail.children.length - 1;
+        const [prev, count, next] = turn.children;
+        let at = 0;
+        let timer;
+        const show = (n) => {
+          at = Math.min(last, Math.max(0, n));
+          const text = `${at + 1} / ${last + 1}`;
+          if (count.textContent !== text) count.textContent = text;
+          prev.setAttribute("aria-disabled", at === 0);
+          next.setAttribute("aria-disabled", at === last);
+        };
+        const go = (n) => {
+          show(n);
+          rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+        };
+        prev.addEventListener("click", () => go(at - 1));
+        next.addEventListener("click", () => go(at + 1));
+        rail.addEventListener("keydown", (event) => {
+          const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+          if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          go(at + step);
+        });
+        // 指で送ったときは、止まってから数字を合わせる
+        rail.addEventListener("scroll", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => { if (rail.clientWidth) show(Math.round(rail.scrollLeft / rail.clientWidth)); }, 150);
+        }, { passive: true });
+        show(0);
+      });
       stage.classList.add("on");
       open(Math.max(0, fromHash()));
     })();

@@ -10,7 +10,7 @@
   "text": "どんな問題があり、何を作ったか。工夫したことと、その理由。今の課題やこれからすること。全部で200字くらい。",
   "tech": "使った技術",
   "screens": [
-    { "src": "images/ファイル名.webp", "width": 780, "height": 1688, "alt": "画面に何が写っているかの説明" }
+    { "src": "images/ファイル名.webp", "width": 1440, "height": 900, "caption": "画面の名前", "alt": "画面に何が写っているかの説明" }
   ],
   "links": [
     { "label": "デモ", "url": "https://example.com/" }
