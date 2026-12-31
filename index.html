@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=89010aab">
+  <link rel="stylesheet" href="style.css?v=96300f21">
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -223,7 +223,7 @@
               <figure><img src="images/itl-furima-trade-pc.webp" width="1440" height="900" loading="lazy" alt="チャットの画面。待ち合わせの場所を、1階の地図のピンで送っている"><figcaption>やりとり</figcaption></figure>
               <figure><img src="images/itl-furima-sell-pc.webp" width="1440" height="900" loading="lazy" alt="出品の画面。写真を選び、授業名と教科書名を入れる欄がある"><figcaption>出品</figcaption></figure>
             </div>
-            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M8.5 1.5l-7 10.5 7 10.5"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M1.5 1.5l7 10.5-7 10.5"/></svg></button></div>
           </div>
           <h3 id="furima-h">iTLフリマ</h3>
           <p class="sum"><span class="n">教科書を授業名から探せる</span><span class="n">フリマアプリです。</span></p>
@@ -244,7 +244,7 @@
               <figure><img src="images/todooo-journal-pc.webp" width="1440" height="900" loading="lazy" alt="日誌の画面。左に12月のカレンダー、右に分野ごとの記録がある"><figcaption>冒険日誌</figcaption></figure>
               <figure><img src="images/todooo-shop-pc.webp" width="1440" height="900" loading="lazy" alt="ショップの画面。「ケーキを買う」「ゲーム1時間」など、自分で決めたごほうびが並ぶ"><figcaption>ショップ</figcaption></figure>
             </div>
-            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M8.5 1.5l-7 10.5 7 10.5"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M1.5 1.5l7 10.5-7 10.5"/></svg></button></div>
           </div>
           <h3 id="todooo-h">冒険日誌 Todooo</h3>
           <p class="sum"><span class="n">できなかった日も責めない</span><span class="n">Todoアプリです。</span></p>
@@ -265,7 +265,7 @@
               <figure><img src="images/intentrip-crowd-pc.webp" width="1440" height="900" loading="lazy" alt="清水寺の画面。写真、特徴と注意点、時間ごとの混み具合のグラフがある"><figcaption>混み具合</figcaption></figure>
               <figure><img src="images/intentrip-bus-pc.webp" width="1440" height="900" loading="lazy" alt="京都駅から清水寺までのバスの画面。出発時刻と乗り場、地図の経路が出ている"><figcaption>バスの便</figcaption></figure>
             </div>
-            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4l-8 8 8 8"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8"/></svg></button></div>
+            <div class="turn"><button class="prev" type="button" aria-label="前の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M8.5 1.5l-7 10.5 7 10.5"/></svg></button><span class="count" aria-live="polite">1 / 4</span><button class="next" type="button" aria-label="次の画面"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="M1.5 1.5l7 10.5-7 10.5"/></svg></button></div>
           </div>
           <h3 id="intentrip-h">IntenTrip</h3>
           <p class="sum"><span class="n">混雑を避けた旅行プランを</span><span class="n">作るWebアプリです。</span></p>
@@ -329,38 +329,75 @@
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
-      // 画面を ＜ ＞ で横に送る。端まで来たら、その向きのボタンは効かない
+      // 画面を ＜ ＞ で送る。広い画面では、前後の画面が両わきにのぞき、最後の次は最初に戻る。
+      // 狭い画面では1枚ずつ横に送り、端まで来たら、その向きのボタンは効かない
+      const wide = matchMedia("(min-width: 68.75rem)");
       document.querySelectorAll(".turn").forEach((turn) => {
         const rail = turn.previousElementSibling;
-        const last = rail.children.length - 1;
+        const shots = [...rail.children];
+        const size = shots.length;
         const [prev, count, next] = turn.children;
         let at = 0;
         let timer;
-        const show = (n) => {
-          at = Math.min(last, Math.max(0, n));
-          const text = `${at + 1} / ${last + 1}`;
+        // 真ん中から何枚目か。0が真ん中、-1と1が両わき、-2と2は見えない所
+        const place = () => shots.forEach((shot, i) => {
+          const right = (i - at + size) % size;
+          const spot = right === 0 ? 0 : right === 1 ? 1 : right === size - 1 ? -1 : 2;
+          if (spot !== 2 || Math.abs(shot.dataset.spot) !== 2) shot.dataset.spot = spot === 2 && shot.dataset.spot === "-1" ? -2 : spot;
+        });
+        const show = () => {
+          const text = `${at + 1} / ${size}`;
           if (count.textContent !== text) count.textContent = text;
-          prev.setAttribute("aria-disabled", at === 0);
-          next.setAttribute("aria-disabled", at === last);
+          prev.setAttribute("aria-disabled", !wide.matches && at === 0);
+          next.setAttribute("aria-disabled", !wide.matches && at === size - 1);
+          place();
         };
-        const go = (n) => {
-          show(n);
-          rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+        const go = (step) => {
+          if (wide.matches) {
+            at = (at + step + size) % size;
+            // これから見える画面を、入ってくる側へ先に移しておく。真ん中を横切らせない
+            const coming = shots[(at + step + size) % size];
+            if (size > 2 && coming.dataset.spot !== String(2 * step)) {
+              const { style } = coming.firstElementChild;
+              style.transition = "none";
+              coming.dataset.spot = 2 * step;
+              coming.getBoundingClientRect();
+              style.transition = "";
+            }
+          } else {
+            at = Math.min(size - 1, Math.max(0, at + step));
+            rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+          }
+          show();
         };
-        prev.addEventListener("click", () => go(at - 1));
-        next.addEventListener("click", () => go(at + 1));
+        prev.addEventListener("click", () => go(-1));
+        next.addEventListener("click", () => go(1));
+        rail.addEventListener("click", (event) => {
+          const spot = Number(event.target.closest("figure")?.dataset.spot);
+          if (wide.matches && Math.abs(spot) === 1) go(spot);
+        });
         rail.addEventListener("keydown", (event) => {
           const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
           if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
           event.preventDefault();
-          go(at + step);
+          go(step);
         });
         // 指で送ったときは、止まってから数字を合わせる
         rail.addEventListener("scroll", () => {
           clearTimeout(timer);
-          timer = setTimeout(() => { if (rail.clientWidth) show(Math.round(rail.scrollLeft / rail.clientWidth)); }, 150);
+          timer = setTimeout(() => {
+            if (wide.matches || !rail.clientWidth) return;
+            at = Math.round(rail.scrollLeft / rail.clientWidth);
+            show();
+          }, 150);
         }, { passive: true });
-        show(0);
+        // 窓の幅が変わっても、同じ画面を見せる
+        wide.addEventListener("change", () => {
+          clearTimeout(timer);
+          show();
+          rail.scrollTo({ left: wide.matches ? 0 : at * rail.clientWidth, behavior: "instant" });
+        });
+        show();
       });
       stage.classList.add("on");
       open(Math.max(0, fromHash()));

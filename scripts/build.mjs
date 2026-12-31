@@ -273,14 +273,14 @@ const choice = (work, art) => `
         <li><a href="#${work.slug}"><span class="art">${art ?? img({ ...work.screens[0], alt: "" })}</span>${format(work.scene?.title || work.name)}${work.scene?.title ? `<span class="vh">（${plain(work.name)}）</span>` : ""}</a></li>`;
 
 const arrow = (name, label, d) =>
-  `<button class="${name}" type="button" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg></button>`;
+  `<button class="${name}" type="button" aria-label="${label}"><svg viewBox="0 0 10 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg></button>`;
 
 /** 横に送れる画面。スクリプトが動かないときも、指やホイールで送れる */
 const slides = ({ name, screens }) => `          <div class="slides">
             <div class="rail" tabindex="0" role="group" aria-label="${plain(name)}の画面">${screens.map((image, i) => `
               <figure>${img(image, i > 0)}${isText(image.caption) ? `<figcaption>${format(image.caption)}</figcaption>` : ""}</figure>`).join("")}
             </div>${screens.length > 1 ? `
-            <div class="turn">${arrow("prev", "前の画面", "M15 4l-8 8 8 8")}<span class="count" aria-live="polite">1 / ${screens.length}</span>${arrow("next", "次の画面", "M9 4l8 8-8 8")}</div>` : ""}
+            <div class="turn">${arrow("prev", "前の画面", "M8.5 1.5l-7 10.5 7 10.5")}<span class="count" aria-live="polite">1 / ${screens.length}</span>${arrow("next", "次の画面", "M1.5 1.5l7 10.5-7 10.5")}</div>` : ""}
           </div>`;
 
 /** 選ぶと開く1件。画面、名前、時期と担当、文章の順に並べ、ここだけで読み終わるようにする */
@@ -351,38 +351,75 @@ const SCRIPT = `<script>
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
-      // 画面を ＜ ＞ で横に送る。端まで来たら、その向きのボタンは効かない
+      // 画面を ＜ ＞ で送る。広い画面では、前後の画面が両わきにのぞき、最後の次は最初に戻る。
+      // 狭い画面では1枚ずつ横に送り、端まで来たら、その向きのボタンは効かない
+      const wide = matchMedia("(min-width: 68.75rem)");
       document.querySelectorAll(".turn").forEach((turn) => {
         const rail = turn.previousElementSibling;
-        const last = rail.children.length - 1;
+        const shots = [...rail.children];
+        const size = shots.length;
         const [prev, count, next] = turn.children;
         let at = 0;
         let timer;
-        const show = (n) => {
-          at = Math.min(last, Math.max(0, n));
-          const text = \`\${at + 1} / \${last + 1}\`;
+        // 真ん中から何枚目か。0が真ん中、-1と1が両わき、-2と2は見えない所
+        const place = () => shots.forEach((shot, i) => {
+          const right = (i - at + size) % size;
+          const spot = right === 0 ? 0 : right === 1 ? 1 : right === size - 1 ? -1 : 2;
+          if (spot !== 2 || Math.abs(shot.dataset.spot) !== 2) shot.dataset.spot = spot === 2 && shot.dataset.spot === "-1" ? -2 : spot;
+        });
+        const show = () => {
+          const text = \`\${at + 1} / \${size}\`;
           if (count.textContent !== text) count.textContent = text;
-          prev.setAttribute("aria-disabled", at === 0);
-          next.setAttribute("aria-disabled", at === last);
+          prev.setAttribute("aria-disabled", !wide.matches && at === 0);
+          next.setAttribute("aria-disabled", !wide.matches && at === size - 1);
+          place();
         };
-        const go = (n) => {
-          show(n);
-          rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+        const go = (step) => {
+          if (wide.matches) {
+            at = (at + step + size) % size;
+            // これから見える画面を、入ってくる側へ先に移しておく。真ん中を横切らせない
+            const coming = shots[(at + step + size) % size];
+            if (size > 2 && coming.dataset.spot !== String(2 * step)) {
+              const { style } = coming.firstElementChild;
+              style.transition = "none";
+              coming.dataset.spot = 2 * step;
+              coming.getBoundingClientRect();
+              style.transition = "";
+            }
+          } else {
+            at = Math.min(size - 1, Math.max(0, at + step));
+            rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+          }
+          show();
         };
-        prev.addEventListener("click", () => go(at - 1));
-        next.addEventListener("click", () => go(at + 1));
+        prev.addEventListener("click", () => go(-1));
+        next.addEventListener("click", () => go(1));
+        rail.addEventListener("click", (event) => {
+          const spot = Number(event.target.closest("figure")?.dataset.spot);
+          if (wide.matches && Math.abs(spot) === 1) go(spot);
+        });
         rail.addEventListener("keydown", (event) => {
           const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
           if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
           event.preventDefault();
-          go(at + step);
+          go(step);
         });
         // 指で送ったときは、止まってから数字を合わせる
         rail.addEventListener("scroll", () => {
           clearTimeout(timer);
-          timer = setTimeout(() => { if (rail.clientWidth) show(Math.round(rail.scrollLeft / rail.clientWidth)); }, 150);
+          timer = setTimeout(() => {
+            if (wide.matches || !rail.clientWidth) return;
+            at = Math.round(rail.scrollLeft / rail.clientWidth);
+            show();
+          }, 150);
         }, { passive: true });
-        show(0);
+        // 窓の幅が変わっても、同じ画面を見せる
+        wide.addEventListener("change", () => {
+          clearTimeout(timer);
+          show();
+          rail.scrollTo({ left: wide.matches ? 0 : at * rail.clientWidth, behavior: "instant" });
+        });
+        show();
       });
       stage.classList.add("on");
       open(Math.max(0, fromHash()));
