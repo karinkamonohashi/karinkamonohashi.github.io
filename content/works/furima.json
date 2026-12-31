@@ -5,7 +5,7 @@
   "scene": { "title": "「もっと安く|買えないかな」", "art": "images/art/furima.svg", "color": "#efebdf", "dark": "#2f2c25" },
   "summary": "使わなくなった教科書や物を、|学内で|ゆずり合える|アプリです。",
   "text": "教科書は毎年1万円くらいかかるのに、授業が終わると使わなくなります。もっと学内で物が回ってほしくて、個人で企画して作りました。\n工夫したのは、お礼の仕組みです。無料でもらうと、うれしくても少し気まずさが残ります。そこで、受け取った人が、ジュース代やお弁当代くらいのお礼を、すっきり送れるようにしました。ゆずる人にもうれしいことがあれば、もっと物が回ると考えたためです。送らなくてもよく、ゆずった側から頼むことはできません。\n待ち合わせの場所は、校舎の地図にピンを立てて、チャットで送れます。地図は「iTL 1F Map」を、作者の許可をもらって使っています。チャットがすぐ届くように、Supabase の Realtime を使いました。",
-  "tech": "Next.js、|TypeScript、|Supabase",
+  "tech": "Next.js、|React、|TypeScript、|Tailwind CSS、|Supabase (PostgreSQL、|Auth、|Storage、|Realtime、|Edge Functions)、|Vercel",
   "screens": [
     { "src": "images/itl-furima-home-pc.webp", "width": 1440, "height": 900, "caption": "さがす", "alt": "ホーム画面。授業名の検索欄の下に、探している教科書と、出品された教科書が並ぶ" },
     { "src": "images/itl-furima-listing-pc.webp", "width": 1440, "height": 900, "caption": "教科書の情報", "alt": "教科書の画面。表紙の写真、1,200円の値段、「欲しい！」のボタン、授業名や状態" },
