@@ -8,7 +8,7 @@
   "tech": "Next.js、|React、|TypeScript、|Tailwind CSS、|Supabase、|Vercel",
   "screens": [
     { "src": "images/itl-furima-home-pc.webp", "width": 1440, "height": 900, "caption": "さがす", "alt": "ホーム画面。授業名の検索欄の下に、探している教科書と、出品された教科書が並ぶ" },
-    { "src": "images/itl-furima-listing-pc.webp", "width": 1440, "height": 900, "caption": "教科書の情報", "alt": "教科書の画面。表紙の写真、1,200円の値段、「欲しい！」のボタン、授業名や状態" },
+    { "src": "images/itl-furima-listing-pc.webp", "width": 1440, "height": 900, "caption": "教科書の情報", "alt": "教科書の画面。表紙の写真、500円の値段、「欲しい！」のボタン、授業名や状態" },
     { "src": "images/itl-furima-trade-pc.webp", "width": 1440, "height": 900, "caption": "やりとり", "alt": "チャットの画面。待ち合わせの場所を、1階の地図のピンで送っている" },
     { "src": "images/itl-furima-sell-pc.webp", "width": 1440, "height": 900, "caption": "出品", "alt": "出品の画面。写真を選び、授業名と教科書名を入れる欄がある" }
   ],
