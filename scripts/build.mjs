@@ -10,6 +10,7 @@
 //   **文字** 強調
 
 import { access, readFile, readdir, realpath, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -221,7 +222,7 @@ const THEME_BUTTON = `<button class="theme" type="button" aria-label="明るい�
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
       </button>`;
 
-function page({ site, title, description, body }) {
+function page({ site, title, description, style, body }) {
   const meta = { title: escapeHtml(title), description: escapeHtml(description) };
   return `<!doctype html>
 ${MARK}
@@ -238,7 +239,7 @@ ${MARK}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="${FONT}">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=${style}">
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -388,7 +389,7 @@ const SCRIPT = `<script>
     })();
   </script>`;
 
-function renderIndex(site, works, arts) {
+function renderIndex(site, works, arts, style) {
   const award = (item) => {
     const work = works.find((w) => w.slug === item.work);
     return `
@@ -457,7 +458,7 @@ function renderIndex(site, works, arts) {
         <p class="links">${email}<a class="link" href="${escapeHtml(site.github)}">GitHub</a></p>
       </div>
     </section>`;
-  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, body });
+  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.affiliation}、${site.name}のポートフォリオ。${site.description}`, style, body });
 }
 
 // ---- 実行 ----
@@ -480,7 +481,9 @@ export async function build({ root = ROOT, check = false, log = console } = {}) 
     [slug, art.endsWith(".svg")
       ? (await readFile(path.join(root, art), "utf8")).replace(/<!--[\s\S]*?-->|<\?xml[\s\S]*?\?>/g, "").trim().replace("<svg", '<svg aria-hidden="true" focusable="false"')
       : `<img src="${escapeHtml(art)}" alt="">`])));
-  const html = renderIndex(site, works, arts);
+  // 見た目が変わるとURLも変わる。ブラウザが覚えている古い style.css と、新しいページが混ざらない
+  const style = createHash("sha256").update(await readOptional(path.join(root, "style.css")) ?? "").digest("hex").slice(0, 8);
+  const html = renderIndex(site, works, arts, style);
   const same = await readOptional(path.join(root, "index.html")) === html;
 
   if (check) {
