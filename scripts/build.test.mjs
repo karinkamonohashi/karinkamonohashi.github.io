@@ -8,7 +8,7 @@ import { ROOT, UserError, build, format, plain } from "./build.mjs";
 const image = { src: "images/a.webp", width: 780, height: 1688, alt: "画面" };
 const work = (over = {}) => ({
   order: 1, name: "作品", summary: "助けるアプリです。",
-  screens: [image], role: "企画", period: "2026年1月", text: "本文です。", tech: "HTML", ...over,
+  screens: [image], role: "企画", text: "本文です。", tech: "HTML", ...over,
 });
 const site = {
   name: "名前", title: "呼び名", github: "https://example.com",
@@ -98,7 +98,7 @@ test("トップ: 全作品を選べて、選ぶ先が1つずつある。下書�
 
 test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、なければ名前と画面を使う", async (t) => {
   const { root, run, read } = await setup(t, {
-    a: { scene: { title: "疲れた日", art: "images/a.svg", color: "#ddeeff", dark: "#112233", provisional: true } },
+    a: { scene: { title: "疲れた日", art: "images/a.svg", color: "#ddeeff", dark: "#112233" } },
     b: { scene: { title: "", art: "images/a.webp" } },
     c: { name: "名前だけ" },
   });
@@ -109,17 +109,16 @@ test("場面と絵: SVGは直接入れ、ほかの形式は画像で出し、な
   assert.match(html, /<span class="art"><img src="images\/a\.webp" alt=""><\/span>作品/);
   assert.match(html, /<span class="art"><img [^>]*width="780"[^>]*alt=""><\/span>名前だけ/);
   assert.match(html, /class="work tone" style="--c: light-dark\(#ddeeff, #112233\)" id="a"/);
-  assert.match(html, /絵は仮のもの/);
 });
 
-test("作品: 時期、結果、担当、文章、リンクをトップだけで読める", async (t) => {
+test("作品: 結果、担当、文章、リンクをトップだけで読める", async (t) => {
   const links = [{ label: "試す", url: "https://example.com/1" }, { label: "コード", url: "https://github.com/o/r" }];
   const { run, read } = await setup(t, { a: { result: "決勝進出", links, note: "見本です。" }, b: {} });
   await run();
   const [, a, b] = (await read("index.html")).split('<section class="work"');
-  assert.match(a, /2026年1月<\/span> <span class="n">決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*github\.com\/o\/r"><svg [\s\S]*見本です。/);
+  assert.match(a, /決勝進出<\/span> <span class="n">企画[\s\S]*本文です。[\s\S]*HTML[\s\S]*example\.com\/1[\s\S]*github\.com\/o\/r"><svg [\s\S]*見本です。/);
   assert.equal(a.match(/class="link"[^>]*><svg/g).length, 1, "印はGitHubだけ");
-  assert.match(b, /2026年1月<\/span> <span class="n">企画/);
+  assert.match(b, /企画/);
   assert.doesNotMatch(b.split("</section>")[0], /class="(links|small)"/);
 });
 
@@ -141,7 +140,7 @@ test("下書きと _ で始まるものは出さない", async (t) => {
 test("間違いは、ファイル名と直し方を書いたエラーで止め、何も書かない", async (t) => {
   const cases = [
     [{ a: { summary: "" } }, /content\/works\/a\.json: 「summary」が/],
-    [{ a: { role: "" } }, /「role」が/],
+    [{ a: { tech: "" } }, /「tech」が/],
     [{ a: { text: "" } }, /「text」が/],
     [{ a: { screens: [] } }, /「screens」に、画面の画像を1枚以上/],
     [{ a: { scene: { title: "場面", color: "red", dark: "#112233" } } }, /「scene\.color」の「red」は使えません/],
