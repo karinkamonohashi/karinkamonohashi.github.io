@@ -11,10 +11,9 @@ const work = (over = {}) => ({
   screens: [image], role: "企画", period: "2026年1月", text: "本文です。", tech: "HTML", ...over,
 });
 const site = {
-  name: "名前", affiliation: "所属", github: "https://example.com",
+  name: "名前", title: "呼び名", affiliation: "所属", github: "https://example.com",
   headline: "見出し", intro: "はじめに", description: "説明", about: "自分",
   awards: { title: "実績", items: [] }, activities: [],
-  skills: { title: "技術", groups: [] },
 };
 
 /** 一時フォルダに content/ を作る。works は { slug: 上書き } */
@@ -41,21 +40,6 @@ test("記法: 折り返し、改行、強調だけをHTMLにし、ほかはエ�
   assert.equal(format("a| b"), '<span class="n">a</span> <span class="n">b</span>');
   assert.equal(format('<img src=x>&"'), "&lt;img src=x&gt;&amp;&quot;");
   assert.equal(plain("a|**b**\n<c>"), "ab&lt;c&gt;");
-});
-
-test("技術: 値が空の行は出さない", async (t) => {
-  const groups = [
-    { label: "書ける行", value: "" },
-    { label: "勉強中の行", mark: "solo", value: "Python" },
-    { label: "まとまり", mark: "pair", note: "補足", items: [{ label: "画面", value: "React" }] },
-  ];
-  const { run, read } = await setup(t, { a: {} }, { skills: { title: "技術", groups } });
-  assert.equal(await run(), 0);
-  const html = await read("index.html");
-  assert.match(html, /<span>勉強中の行<\/span><\/h3>\s*<div>\s*<p>Python<\/p>/);
-  assert.match(html, /まとまり[\s\S]*補足[\s\S]*<dt>画面<\/dt><dd>React<\/dd>/);
-  assert.equal(html.match(/<svg viewBox="0 0 24 16"/g).length, 2, "印は、出ている行の数だけ");
-  assert.doesNotMatch(html, /書ける行/);
 });
 
 test("志望職種とメール: 書いたときだけ出す", async (t) => {

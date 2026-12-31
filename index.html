@@ -32,19 +32,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=96300f21">
+  <link rel="stylesheet" href="style.css?v=b5961953">
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
   <header class="wrap head">
-    <a class="brand" href="index.html">karinkamonohashi</a>
     <div class="menu">
       <nav aria-label="メニュー">
         <ul>
           <li><a href="#works">作品</a></li>
           <li><a href="#awards">実績</a></li>
-          <li><a href="#skills">技術</a></li>
-          <li><a href="#contact">連絡先</a></li>
         </ul>
       </nav>
       <button class="theme" type="button" aria-label="明るい画面と暗い画面を切り替える" title="明るい画面と暗い画面を切り替える">
@@ -55,11 +52,25 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <div class="wrap hero">
-      <p class="small"><span class="n">中央大学 国際情報学部 2年</span></p>
-      <h1><span class="n">授業の教科書を</span><span class="n">買うときや、</span><span class="n">疲れている日に</span><span class="n">使うアプリを</span><span class="n">作っています。</span></h1>
-      <p class="intro">小学生のころから絵を描いていて、画面のデザインも自分で考えています。自分で企画した作品の実装は、Claude Code（AI）と一緒に進めています。</p>
+    <div class="hero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <h1>kamonohashi</h1>
+        <p class="hint" aria-hidden="true">つかんで、投げて遊べます</p>
+        <div class="self">
+          <div>
+            <p class="small"><span class="n">中央大学 国際情報学部 2年</span></p>
+            <p class="lead"><span class="n">授業の教科書を</span><span class="n">買うときや、</span><span class="n">疲れている日に</span><span class="n">使うアプリを</span><span class="n">作っています。</span></p>
+            <p class="links"><a class="link" href="https://github.com/karinkamonohashi"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a></p>
+          </div>
+          <div>
+            <p>小学生のころから絵を描いていて、画面のデザインも自分で考えています。自分で企画した作品の実装は、Claude Code（AI）と一緒に進めています。</p>
+            <p>プログラミングは、書いたコードが思ったとおりに動くことと、デザインも含めて自分で形にできるところが好きです。</p>
+          </div>
+        </div>
+      </div>
     </div>
+    <script src="water.js?v=30299ecd"></script>
 
     <section id="works" aria-labelledby="works-h">
       <h2 class="vh" id="works-h">作品</h2>
@@ -404,12 +415,6 @@
     })();
   </script>
 
-    <section class="band" id="about" aria-labelledby="about-h">
-      <div class="wrap">
-        <h2 id="about-h">自分について</h2>
-        <p>プログラミングは、書いたコードが思ったとおりに動くことと、デザインも含めて自分で形にできるところが好きです。</p>
-      </div>
-    </section>
     <section class="band" id="awards" aria-labelledby="awards-h">
       <div class="wrap">
         <h2 id="awards-h">実績と活動</h2>
@@ -424,42 +429,6 @@
           <div><dt>個別指導</dt><dd>講師</dd></div>
           </dl>
         </div>
-      </div>
-    </section>
-    <section class="band" id="skills" aria-labelledby="skills-h">
-      <div class="wrap">
-        <h2 id="skills-h">技術</h2>
-        <div>
-          <section class="skill">
-            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle class="k" cx="12" cy="8" r="5"/></svg><span>自分で書ける</span></h3>
-            <div>
-              <p><span class="n">HTML、</span><span class="n">CSS、</span><span class="n">Python</span></p>
-            </div>
-          </section>
-          <section class="skill">
-            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="5"/></svg><span>授業で学んだ</span></h3>
-            <div>
-              <p><span class="n">Ruby、</span><span class="n">C</span></p>
-            </div>
-          </section>
-          <section class="skill">
-            <h3><svg viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5"/><circle cx="16" cy="8" r="5"/></svg><span><span class="n">Claude Code（AI）と</span><span class="n">一緒に使った</span></span></h3>
-            <div>
-              <p class="small">iTLフリマと冒険日誌 Todooo で使いました。</p>
-              <dl>
-          <div><dt>画面</dt><dd><span class="n">JavaScript、</span><span class="n">TypeScript、</span><span class="n">React、</span><span class="n">Next.js、</span><span class="n">Tailwind CSS</span></dd></div>
-          <div><dt>データと処理</dt><dd><span class="n">Supabase、</span><span class="n">Cloudflare Workers</span></dd></div>
-          <div><dt>公開と管理</dt><dd><span class="n">Vercel、</span><span class="n">Git、</span><span class="n">GitHub</span></dd></div>
-              </dl>
-            </div>
-          </section>
-        </div>
-      </div>
-    </section>
-    <section class="band" id="contact" aria-labelledby="contact-h">
-      <div class="wrap">
-        <h2 id="contact-h">連絡先</h2>
-        <p class="links"><a class="link" href="https://github.com/karinkamonohashi">GitHub</a></p>
       </div>
     </section>
   </main>
