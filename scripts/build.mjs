@@ -147,9 +147,7 @@ export async function validate({ site, works, root }) {
 
     // 画像
     const shots = list(work.screens);
-    if (shots.length < 1 || shots.length > 3) {
-      errors.push(`${file}: 「screens」が ${shots.length} 枚です。トップに出す画面を、1枚から3枚入れてください。`);
-    }
+    if (!shots.length) errors.push(`${file}: 「screens」に、画面の画像を1枚以上入れてください。`);
     for (const image of shots) {
       if (!isText(image.src)) {
         errors.push(`${file}: 画像の「src」がありません(例: images/sample.webp)。`);
@@ -174,14 +172,13 @@ export async function validate({ site, works, root }) {
 
 const FONT = "https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&display=swap";
 
-const isWide = (image) => image.width > image.height;
 /** 作品の面の class と色。明るい画面と暗い画面の2色を渡す */
 const face = ({ scene }) => (scene?.color
   ? `class="work tone" style="--c: light-dark(${scene.color}, ${scene.dark})"`
   : 'class="work"');
 
-const img = ({ src, width, height, alt }) =>
-  `<img src="${escapeHtml(src)}" width="${Number(width)}" height="${Number(height)}" alt="${plain(alt)}">`;
+const img = ({ src, width, height, alt }, lazy = false) =>
+  `<img src="${escapeHtml(src)}" width="${Number(width)}" height="${Number(height)}"${lazy ? ' loading="lazy"' : ""} alt="${plain(alt)}">`;
 
 const row = ([label, value]) => `
           <div><dt>${format(label)}</dt><dd>${format(value)}</dd></div>`;
@@ -274,11 +271,22 @@ ${body}
 const choice = (work, art) => `
         <li><a href="#${work.slug}"><span class="art">${art ?? img({ ...work.screens[0], alt: "" })}</span>${format(work.scene?.title || work.name)}${work.scene?.title ? `<span class="vh">（${plain(work.name)}）</span>` : ""}</a></li>`;
 
+const arrow = (name, label, d) =>
+  `<button class="${name}" type="button" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg></button>`;
+
+/** 横に送れる画面。スクリプトが動かないときも、指やホイールで送れる */
+const slides = ({ name, screens }) => `          <div class="slides">
+            <div class="rail" tabindex="0" role="group" aria-label="${plain(name)}の画面">${screens.map((image, i) => `
+              <figure>${img(image, i > 0)}${isText(image.caption) ? `<figcaption>${format(image.caption)}</figcaption>` : ""}</figure>`).join("")}
+            </div>${screens.length > 1 ? `
+            <div class="turn">${arrow("prev", "前の画面", "M15 4l-8 8 8 8")}<span class="count" aria-live="polite">1 / ${screens.length}</span>${arrow("next", "次の画面", "M9 4l8 8-8 8")}</div>` : ""}
+          </div>`;
+
 /** 選ぶと開く1件。画面、名前、時期と担当、文章の順に並べ、ここだけで読み終わるようにする */
 const panel = (work) => `
       <section ${face(work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
         <div class="wrap">
-          <div class="screens">${work.screens.map((image) => `<div class="shot${isWide(image) ? " wide" : ""}">${img(image)}</div>`).join("")}</div>
+${slides(work)}
           <h3 id="${work.slug}-h">${format(work.name)}</h3>
           <p class="sum">${format(work.summary)}</p>
           <p class="meta">${[work.period, work.result, work.role].filter(isText).map((part) => `<span class="n">${format(part)}</span>`).join(" ")}</p>
@@ -342,6 +350,39 @@ const SCRIPT = `<script>
         panels[i].addEventListener("beforematch", () => open(i));
       });
       addEventListener("hashchange", () => { if (fromHash() >= 0) open(fromHash()); });
+      // 画面を ＜ ＞ で横に送る。端まで来たら、その向きのボタンは効かない
+      document.querySelectorAll(".turn").forEach((turn) => {
+        const rail = turn.previousElementSibling;
+        const last = rail.children.length - 1;
+        const [prev, count, next] = turn.children;
+        let at = 0;
+        let timer;
+        const show = (n) => {
+          at = Math.min(last, Math.max(0, n));
+          const text = \`\${at + 1} / \${last + 1}\`;
+          if (count.textContent !== text) count.textContent = text;
+          prev.setAttribute("aria-disabled", at === 0);
+          next.setAttribute("aria-disabled", at === last);
+        };
+        const go = (n) => {
+          show(n);
+          rail.scrollTo({ left: at * rail.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+        };
+        prev.addEventListener("click", () => go(at - 1));
+        next.addEventListener("click", () => go(at + 1));
+        rail.addEventListener("keydown", (event) => {
+          const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+          if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          go(at + step);
+        });
+        // 指で送ったときは、止まってから数字を合わせる
+        rail.addEventListener("scroll", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => { if (rail.clientWidth) show(Math.round(rail.scrollLeft / rail.clientWidth)); }, 150);
+        }, { passive: true });
+        show(0);
+      });
       stage.classList.add("on");
       open(Math.max(0, fromHash()));
     })();
