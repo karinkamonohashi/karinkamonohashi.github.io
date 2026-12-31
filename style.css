@@ -147,7 +147,7 @@ h3 { font-size: 1.5rem; }
 .meta { font-size: .875rem; line-height: 1.8; color: var(--sub); }
 .meta > .n { margin-right: .75rem; }
 .sum + .meta { margin-top: .5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
-.story { margin-block: 1.25rem; }
+.story { display: grid; gap: .75rem; margin-block: 1.25rem; }
 .work .links { margin-top: .5rem; }
 
 @media (min-width: 68.75rem) {

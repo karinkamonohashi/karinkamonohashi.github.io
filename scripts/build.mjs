@@ -258,7 +258,7 @@ ${slides(work)}
           <h3 id="${work.slug}-h">${format(work.name)}</h3>
           <p class="sum">${format(work.summary)}</p>
           <p class="meta">${[work.period, work.result, work.role].filter(isText).map((part) => `<span class="n">${format(part)}</span>`).join(" ")}</p>
-          <p class="story">${format(work.text)}</p>
+          <div class="story">${work.text.split("\n").map((part) => `<p>${format(part)}</p>`).join("")}</div>
           <p class="meta"><span class="n">技術</span> <span>${format(work.tech)}</span></p>${list(work.links).length ? `
           <p class="links">${work.links.map(({ label, url }) => link(work, url, label)).join("")}</p>` : ""}${isText(work.note) ? `
           <p class="small">${format(work.note)}</p>` : ""}
