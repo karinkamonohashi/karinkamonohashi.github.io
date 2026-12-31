@@ -30,8 +30,8 @@
   const mix = (a, b, p) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], p)) : `rgb(${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * p))})`);
   const colors = () => Object.fromEntries(Object.keys(LIGHT).map((key) => [key, mix(LIGHT[key], DARK[key], sky.night)]));
 
-  // ---- 文字。書体は Cabin Sketch。小文字の高さを100とした大きさにそろえ、左下を (0, 0) に置く ----
-  const FACE = '"Cabin Sketch", sans-serif';
+  // ---- 文字。書体は Gluten。小文字の高さを100とした大きさにそろえ、左下を (0, 0) に置く ----
+  const FACE = '"Gluten", sans-serif';
   const EDGE = 5; // 文字のまわりの余白
   const GAP = 14;
   const DOT = 11; // ぶつかりを調べる丸の半径

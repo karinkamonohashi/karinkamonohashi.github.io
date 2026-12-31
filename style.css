@@ -84,7 +84,7 @@ main:focus, .work:focus { outline: none; }
 .hero canvas:focus-visible { outline-offset: -6px; }
 .wet canvas { display: block; }
 .hero .wrap { position: relative; display: grid; grid-template-rows: 1fr auto; gap: 1.5rem; padding-block: 7rem 3rem; }
-.hero h1 { display: grid; align-items: center; min-height: 27rem; font-family: "Cabin Sketch", sans-serif; font-size: min(15vw, 11rem); line-height: 1.2; }
+.hero h1 { display: grid; align-items: center; min-height: 27rem; font-family: "Gluten", sans-serif; font-size: min(15vw, 11rem); line-height: 1.2; }
 .wet h1 { color: transparent; font-size: 1rem; user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
 /* さわれる合図。1度さわると消える */
 .hint { display: none; position: absolute; left: var(--gutter); top: 4.25rem; font-size: .875rem; pointer-events: none; transition: opacity .8s; }
