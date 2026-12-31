@@ -62,10 +62,13 @@ main:focus, .work:focus { outline: none; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.75rem; }
 
 /* ヘッダー */
-.head { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.5rem; padding-block: .75rem; font-size: .8125rem; }
+.head { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1.5rem; padding-block: .75rem; font-size: .8125rem; }
 .head ul { display: flex; flex-wrap: wrap; column-gap: .75rem; }
 .head a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
 .head a:hover { text-decoration: underline; text-underline-offset: .45em; }
+/* 左上のアカウント名 */
+.head .me { letter-spacing: 0; }
+.me svg { flex: none; width: 1.25rem; height: 1.25rem; margin-right: .5rem; fill: currentColor; }
 
 .menu { display: flex; align-items: center; column-gap: .75rem; }
 /* 明るさの切り替え。押すと変わる先の絵（月か太陽）を出す。スクリプトが動かないときは出さない */
@@ -86,10 +89,6 @@ main:focus, .work:focus { outline: none; }
 .hero .wrap { position: relative; display: grid; grid-template-rows: 1fr auto; gap: 1.5rem; padding-block: 7rem 3rem; }
 .hero h1 { display: grid; align-items: center; min-height: 27rem; font-family: "Gluten", sans-serif; font-size: min(15vw, 11rem); line-height: 1.2; }
 .wet h1 { color: transparent; font-size: 1rem; user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
-/* さわれる合図。1度さわると消える */
-.hint { display: none; position: absolute; left: var(--gutter); top: 4.25rem; font-size: .875rem; pointer-events: none; transition: opacity .8s; }
-.fun .hint { display: block; }
-.played .hint { opacity: 0; }
 .self { display: grid; gap: 1.25rem; font-size: .9375rem; line-height: 1.9; }
 .lead { margin-top: .5rem; font-size: 1.1875rem; line-height: 1.8; }
 
@@ -156,7 +155,6 @@ h3 { font-size: 1.5rem; }
   .head { align-items: center; }
   .hero .wrap { padding-block: 5.5rem 3.5rem; }
   .hero h1 { min-height: 25rem; }
-  .hint { top: 2rem; }
   .self { grid-template-columns: 1fr 1fr; gap: 4rem; }
   .lead { font-size: 1.375rem; }
 
@@ -219,7 +217,7 @@ h3 { font-size: 1.5rem; }
 @media print {
   :root { color-scheme: light !important; }
   .work { --bg: #fff; --ink: #2a3140; --sub: #5c6475; --rule: #d5d9e0; }
-  .menu, .skip, .hero canvas, .hero .hint { display: none; }
+  .menu, .skip, .hero canvas { display: none; }
   .head { position: static; }
   .hero { min-height: 0; background: none; }
   .hero .wrap { padding-block: 1rem; }

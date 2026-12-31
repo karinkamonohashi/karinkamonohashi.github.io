@@ -488,7 +488,6 @@
       if (l) {
         hold = { l, dx: p.x - l.x, dy: p.y - l.y, far: 0 };
         hero.setPointerCapture(event.pointerId);
-        hero.classList.add("played");
         hero.style.cursor = "grabbing";
       } else if (onSky(p)) document.querySelector(".theme").click();
       else touch(p, 1.5);
@@ -519,7 +518,6 @@
   else {
     sky.night = Number(dark());
     animal.x = W * .36;
-    hero.classList.add("fun");
   }
   draw();
   wake();
