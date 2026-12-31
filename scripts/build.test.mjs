@@ -13,7 +13,6 @@ const work = (over = {}) => ({
 const site = {
   name: "名前", title: "呼び名", affiliation: "所属", github: "https://example.com",
   headline: "見出し", intro: "はじめに", description: "説明", about: "自分",
-  awards: { title: "実績", items: [] }, activities: [],
 };
 
 /** 一時フォルダに content/ を作る。works は { slug: 上書き } */
@@ -131,13 +130,6 @@ test("画面: 2枚以上なら ＜ ＞ が出て、1枚なら出ない", async (
   assert.match(a, /<figcaption>予定<\/figcaption>[\s\S]*aria-label="前の画面"[\s\S]*1 \/ 2[\s\S]*aria-label="次の画面"/);
   assert.equal(a.match(/loading="lazy"/g).length, 1, "見えていない画面は、あとで読み込む");
   assert.doesNotMatch(b.split("</section>")[0], /class="turn"/);
-});
-
-test("実績から、作品の場所へ移れる", async (t) => {
-  const items = [{ result: "決勝", scale: "9チーム", event: "大会", role: "発表", work: "a" }];
-  const { run, read } = await setup(t, { a: {} }, { awards: { title: "実績", items } });
-  await run();
-  assert.match(await read("index.html"), /href="#a">作品</);
 });
 
 test("下書きと _ で始まるものは出さない", async (t) => {
