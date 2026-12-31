@@ -192,7 +192,7 @@ const THEME_BUTTON = `<button class="theme" type="button" aria-label="明るい�
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
       </button>`;
 
-function page({ site, title, description, style, body }) {
+function page({ site, title, description, style, icon, body }) {
   const meta = { title: escapeHtml(title), description: escapeHtml(description) };
   return `<!doctype html>
 ${MARK}
@@ -205,7 +205,8 @@ ${MARK}
   <meta property="og:title" content="${meta.title}">
   <meta property="og:description" content="${meta.description}">
   ${THEME_SCRIPT}
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg?v=${icon}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=${icon}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="${FONT}">
@@ -424,7 +425,7 @@ function renderIndex(site, works, arts, versions) {
       </div>
     </section>
     ${SCRIPT}`;
-  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.name}のポートフォリオ。${site.description}`, style: versions.style, body });
+  return page({ site, title: `${site.name}｜ポートフォリオ`, description: `${site.name}のポートフォリオ。${site.description}`, style: versions.style, icon: versions.icon, body });
 }
 
 // ---- 実行 ----
@@ -449,7 +450,7 @@ export async function build({ root = ROOT, check = false, log = console } = {}) 
       : `<img src="${escapeHtml(art)}" alt="">`])));
   // 中身が変わるとURLも変わる。ブラウザが覚えている古いファイルと、新しいページが混ざらない
   const version = async (file) => createHash("sha256").update(await readOptional(path.join(root, file)) ?? "").digest("hex").slice(0, 8);
-  const html = renderIndex(site, works, arts, { style: await version("style.css"), water: await version("water.js") });
+  const html = renderIndex(site, works, arts, { style: await version("style.css"), water: await version("water.js"), icon: await version("favicon.svg") });
   const same = await readOptional(path.join(root, "index.html")) === html;
 
   if (check) {
