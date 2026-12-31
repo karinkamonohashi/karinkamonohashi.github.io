@@ -93,7 +93,7 @@ export async function validate({ site, works, root }) {
   const seenOrder = new Map();
   for (const work of works) {
     const { file, slug } = work;
-    need(file, work, ["name", "summary", "period", "role", "text", "tech"]);
+    need(file, work, ["name", "summary", "text", "tech"]);
 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
       errors.push(`${file}: ファイル名は、半角の小文字・数字・ハイフンだけにしてください(選んだときのURLになります)。`);
@@ -251,20 +251,23 @@ const slides = ({ name, screens }) => `          <div class="slides">
             <div class="turn">${arrow("prev", "前の画面", "M8.5 1.5l-7 10.5 7 10.5")}<span class="count" aria-live="polite">1 / ${screens.length}</span>${arrow("next", "次の画面", "M1.5 1.5l7 10.5-7 10.5")}</div>` : ""}
           </div>`;
 
-/** 選ぶと開く1件。画面、名前、時期と担当、文章の順に並べ、ここだけで読み終わるようにする */
-const panel = (work) => `
+/** 選ぶと開く1件。画面、名前、結果と担当、文章の順に並べ、ここだけで読み終わるようにする */
+const panel = (work) => {
+  const meta = [work.result, work.role].filter(isText);
+  return `
       <section ${face(work)} id="${work.slug}" tabindex="-1" aria-labelledby="${work.slug}-h">
         <div class="wrap">
 ${slides(work)}
           <h3 id="${work.slug}-h">${format(work.name)}</h3>
-          <p class="sum">${format(work.summary)}</p>
-          <p class="meta">${[work.period, work.result, work.role].filter(isText).map((part) => `<span class="n">${format(part)}</span>`).join(" ")}</p>
+          <p class="sum">${format(work.summary)}</p>${meta.length ? `
+          <p class="meta">${meta.map((part) => `<span class="n">${format(part)}</span>`).join(" ")}</p>` : ""}
           <div class="story">${work.text.split("\n").map((part) => `<p>${format(part)}</p>`).join("")}</div>
           <p class="meta"><span class="n">技術</span> <span>${format(work.tech)}</span></p>${list(work.links).length ? `
           <p class="links">${work.links.map(({ label, url }) => link(work, url, label)).join("")}</p>` : ""}${isText(work.note) ? `
           <p class="small">${format(work.note)}</p>` : ""}
         </div>
       </section>`;
+};
 
 // 選んだ作品だけを出す。動かないときは全作品が縦に並び、選ぶとその場所へ移る。
 // until-found にすると、閉じている作品もページ内検索で見つかる
@@ -405,19 +408,16 @@ function renderIndex(site, works, arts, versions) {
       <canvas aria-hidden="true"></canvas>
       <div class="wrap">
         <h1>${format(site.title)}</h1>
-        <div class="self">
-          <div>${job}
-            <p class="lead">${format(site.headline)}</p>${email}
-          </div>
-          <p class="lead">${format(site.intro)}</p>
+        <div class="self">${job}
+          <p class="lead">${format(site.headline)}</p>
+          <p class="lead">${format(site.intro)}</p>${email}
         </div>
       </div>
     </div>
     <script src="water.js?v=${versions.water}"></script>
 
     <section id="works" aria-labelledby="works-h">
-      <h2 class="vh" id="works-h">作品</h2>${works.some((w) => w.scene?.art && w.scene.provisional) ? `
-      <p class="wrap small">絵は仮のものです。</p>` : ""}
+      <h2 class="wrap" id="works-h">作品</h2>
       <ul class="wrap pick${works.length > 3 ? " many" : ""}">${works.map((work) => choice(work, arts.get(work.slug))).join("")}
       </ul>
       <div class="stage">${works.map(panel).join("\n")}

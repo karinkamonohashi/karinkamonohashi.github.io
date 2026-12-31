@@ -36,12 +36,10 @@ https://karinkamonohashi.github.io/
 | `name`、`summary` | 作品の名前と、何のアプリかの1文 |
 | `scene.title` | 使う人の心の声。作った理由が伝わる一言を、「」を付けて書く。選ぶ所の文字になる (任意。空なら作品の名前を使う) |
 | `scene.art` | 選ぶ所の絵 (任意。空なら `screens` の1枚目を使う) |
-| `scene.provisional` | `true` なら、「絵は仮のものです。」と出る (任意) |
 | `scene.color` | 明るい画面での面の色。`#dce7e6` のような淡い色 (任意) |
 | `scene.dark` | 暗い画面での面の色。`#223030` のような暗い色。`scene.color` と一緒に書く (任意) |
-| `period` | 時期 |
 | `result` | 大会などの結果 (任意) |
-| `role` | 担当を短く |
+| `role` | 担当を短く (任意)。個人の作品は、`text` に「個人で企画して作りました」と書く |
 | `text` | 説明。1段落で200字くらい |
 | `tech` | 技術 |
 | `screens` | 画面。何枚でもよく、＜＞ で横に送れる。パソコンの幅 (1440×900) で撮る。`caption` に画面の名前を短く書く |
@@ -54,7 +52,7 @@ https://karinkamonohashi.github.io/
 
 1. 絵を `images/art/` に入れる。形は横6:縦5で、背景は透明にする
 2. 作品のJSONの `scene.art` を、そのファイル名に変える
-3. `scene.provisional` を消し、`node scripts/build.mjs` を実行する
+3. `node scripts/build.mjs` を実行する
 
 PNGやWebPの色は、暗い画面でも変わりません。暗い背景でも見える色で描きます。
 今あるSVGの絵は、`style.css` の色を使い、暗い画面では色が変わります。
