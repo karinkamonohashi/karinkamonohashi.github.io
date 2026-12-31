@@ -22,6 +22,7 @@ https://karinkamonohashi.github.io/
 
 消すときは、作品のJSONを消して 4 をもう一度実行します。
 `index.html` は自動で作られるので、直接は直しません。
+`style.css` を直したときも、`node scripts/build.mjs` を実行します。
 作品は何件でも足せます。パソコンでは、3件までは3列、4件からは4列で並び、入りきらない分は次の段に続きます。
 
 ### 作品のJSONの項目

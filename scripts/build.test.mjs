@@ -70,6 +70,17 @@ test("志望職種とメール: 書いたときだけ出す", async (t) => {
   assert.match(html, /href="mailto:a@example\.com"/);
 });
 
+test("見た目: style.css を変えると、読み込むURLも変わる", async (t) => {
+  const { root, run, read } = await setup(t, { a: {} });
+  const version = async () => (await read("index.html")).match(/href="style\.css\?v=([0-9a-f]{8})"/)[1];
+  await run();
+  const before = await version();
+  await writeFile(path.join(root, "style.css"), "body {}");
+  assert.equal(await run(true), 1);
+  await run();
+  assert.notEqual(await version(), before);
+});
+
 test("明るさの切り替え: ボタンと、色が決まる前に動くスクリプトがある", async (t) => {
   const { run, read } = await setup(t, { a: {} });
   await run();
